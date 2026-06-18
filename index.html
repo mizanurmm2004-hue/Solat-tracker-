@@ -1,1629 +1,1016 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Smart Namaz Reminder</title>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&family=Noto+Sans:wght@400;600;700;800&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #0a0f1e;
-  --surface: #111827;
-  --surface2: #1a2236;
-  --border: rgba(255,255,255,0.07);
-  --border2: rgba(255,255,255,0.12);
-  --gold: #d4a853;
-  --gold2: #f0c878;
-  --gold-dim: rgba(212,168,83,0.15);
-  --teal: #2dd4bf;
-  --teal-dim: rgba(45,212,191,0.12);
-  --green: #4ade80;
-  --green-dim: rgba(74,222,128,0.1);
-  --text: #f1f5f9;
-  --text2: #94a3b8;
-  --text3: #4b5563;
-  --shadow: 0 20px 60px rgba(0,0,0,0.6);
-}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:linear-gradient(160deg,#070d1f 0%,#0d1528 60%,#060c1a 100%);color:#e2e8f0;font-family:'Noto Sans Bengali','Noto Sans',sans-serif;min-height:100vh;padding-bottom:5rem;}
+body.rtl{direction:rtl;font-family:'Noto Nastaliq Urdu',serif;}
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* LANGUAGE SELECT */
+.lang-select-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;text-align:center;}
+.lang-select-page .ls-logo{font-size:3.5rem;margin-bottom:1rem;animation:pulse 2s ease-in-out infinite;}
+.lang-select-page h2{font-size:1.4rem;font-weight:800;color:white;margin-bottom:0.4rem;}
+.lang-select-page p{color:#818cf8;font-size:0.85rem;margin-bottom:2rem;line-height:1.6;}
+.lang-card{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.5rem;border-radius:1.25rem;border:1.5px solid rgba(99,102,241,0.3);background:rgba(99,102,241,0.08);color:white;font-size:1.05rem;font-weight:700;cursor:pointer;width:100%;max-width:340px;margin-bottom:0.75rem;font-family:inherit;transition:all 0.2s;text-align:left;}
+.lang-card:hover,.lang-card:active{background:rgba(99,102,241,0.22);border-color:rgba(99,102,241,0.6);}
+.lang-card .lc-flag{font-size:1.8rem;flex-shrink:0;}
+.lang-card .lc-sub{font-size:0.7rem;font-weight:400;opacity:0.6;display:block;margin-top:2px;}
 
-html, body {
-  height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'DM Sans', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
+/* LANDING */
+.landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;text-align:center;}
+.landing-logo{font-size:4rem;margin-bottom:1.5rem;animation:pulse 2s ease-in-out infinite;}
+.landing h1{font-size:1.6rem;font-weight:800;color:white;margin-bottom:0.5rem;line-height:1.3;}
+.landing p{color:#818cf8;font-size:0.9rem;margin-bottom:2.5rem;line-height:1.6;}
+.landing-btn{display:flex;align-items:center;gap:0.875rem;padding:1rem 1.5rem;border-radius:1.25rem;border:1.5px solid;color:white;font-size:1rem;font-weight:700;cursor:pointer;width:100%;max-width:360px;margin-bottom:0.875rem;font-family:inherit;transition:all 0.2s;text-align:left;}
+.landing-btn .lb-icon{font-size:1.5rem;flex-shrink:0;}
+.landing-btn .lb-desc{font-size:0.72rem;font-weight:400;opacity:0.7;display:block;margin-top:2px;}
+.btn-demo{background:rgba(99,102,241,0.12);border-color:rgba(99,102,241,0.35);}
+.btn-demo:hover{background:rgba(99,102,241,0.22);}
+.btn-start{background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.35);}
+.btn-start:hover{background:rgba(34,197,94,0.22);}
+.btn-track{background:rgba(251,191,36,0.1);border-color:rgba(251,191,36,0.3);}
+.btn-track:hover{background:rgba(251,191,36,0.18);}
+.change-lang-btn{margin-top:0.75rem;background:transparent;border:none;color:#374151;font-size:0.75rem;cursor:pointer;font-family:inherit;}
 
-/* ── GEOMETRIC BG ── */
-.geo-bg {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-.geo-bg::before {
-  content: '';
-  position: absolute;
-  top: -20%;
-  right: -10%;
-  width: 600px; height: 600px;
-  background: radial-gradient(ellipse, rgba(212,168,83,0.06) 0%, transparent 65%);
-  border-radius: 50%;
-}
-.geo-bg::after {
-  content: '';
-  position: absolute;
-  bottom: -10%;
-  left: -15%;
-  width: 500px; height: 500px;
-  background: radial-gradient(ellipse, rgba(45,212,191,0.05) 0%, transparent 65%);
-  border-radius: 50%;
-}
-.geo-lines {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(212,168,83,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(212,168,83,0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
-}
-.geo-star {
-  position: absolute;
-  width: 1px; height: 1px;
-  background: white;
-  border-radius: 50%;
-  animation: twinkle 3s ease-in-out infinite;
-}
+/* HEADER */
+.header{background:rgba(0,0,0,0.35);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.05);padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.header h1{font-size:1rem;font-weight:800;color:white;}
+.header p{font-size:0.7rem;color:#6366f1;font-weight:500;margin-top:2px;}
+.back-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:0.6rem;padding:0.4rem 0.75rem;color:#94a3b8;font-size:0.8rem;cursor:pointer;font-family:inherit;}
 
-/* ═══════════════════════════════════════
-   LANGUAGE SELECTION SCREEN
-═══════════════════════════════════════ */
-#langScreen {
-  position: fixed;
-  inset: 0;
-  z-index: 500;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 1.5rem;
-  background: var(--bg);
-}
+/* LANG DROPDOWN (inside pages) */
+.lang-wrap{position:relative;}
+.lang-btn{background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);border-radius:0.6rem;padding:0.4rem 0.75rem;color:#a5b4fc;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit;}
+.lang-dropdown{display:none;position:absolute;top:calc(100% + 8px);right:0;background:#1e293b;border:1px solid rgba(99,102,241,0.2);border-radius:0.75rem;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.5);min-width:140px;z-index:100;}
+.lang-dropdown.open{display:block;}
+.lang-opt{display:block;width:100%;padding:0.65rem 1rem;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.04);color:#94a3b8;font-size:0.85rem;cursor:pointer;text-align:left;font-family:inherit;}
+.lang-opt.active{color:#a5b4fc;background:rgba(99,102,241,0.15);font-weight:700;}
+.lang-opt:hover{background:rgba(255,255,255,0.05);}
 
-.lang-screen-top {
-  text-align: center;
-  margin-bottom: 3rem;
-}
-.lang-screen-crescent {
-  font-size: 3.5rem;
-  display: block;
-  margin-bottom: 1rem;
-  animation: floatIcon 3s ease-in-out infinite;
-}
-.lang-screen-title {
-  font-family: 'Amiri', serif;
-  font-size: 2rem;
-  color: var(--gold2);
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  margin-bottom: 0.5rem;
-}
-.lang-screen-sub {
-  font-size: 0.8rem;
-  color: var(--text2);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  font-weight: 500;
-}
+/* CONTAINER */
+.container{padding:1.5rem 1.25rem;max-width:480px;margin:0 auto;}
 
-.lang-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  width: 100%;
-  max-width: 360px;
-}
+/* PROGRESS CARD */
+.progress-card{background:linear-gradient(135deg,rgba(99,102,241,0.12),rgba(139,92,246,0.06));border:1px solid rgba(99,102,241,0.2);border-radius:1.5rem;padding:1.75rem 1.25rem;margin-bottom:1.5rem;text-align:center;position:relative;overflow:hidden;}
+.progress-card::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:220px;height:220px;background:radial-gradient(circle,rgba(99,102,241,0.15) 0%,transparent 70%);pointer-events:none;}
+.progress-label{font-size:0.7rem;color:#818cf8;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1.25rem;}
+.ring-wrap{display:flex;justify-content:center;margin-bottom:1.25rem;}
+.ring-svg{transform:rotate(-90deg);}
+.ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-percent{font-size:1.75rem;font-weight:800;color:white;line-height:1;}
+.ring-count{font-size:0.7rem;color:#818cf8;margin-top:2px;}
+.motivation{color:#e2e8f0;font-size:0.9rem;font-weight:500;line-height:1.6;}
+.reset-note{color:#374151;font-size:0.65rem;margin-top:0.75rem;}
 
-.lang-tile {
-  position: relative;
-  background: var(--surface);
-  border: 1.5px solid var(--border2);
-  border-radius: 1.25rem;
-  padding: 1.5rem 1rem;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.35s cubic-bezier(.2,.8,.4,1);
-  overflow: hidden;
-}
-.lang-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(135deg, var(--gold-dim), transparent);
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-.lang-tile:hover::before { opacity: 1; }
-.lang-tile:hover {
-  border-color: var(--gold);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 40px rgba(212,168,83,0.2);
-}
-.lang-tile:active { transform: scale(0.97); }
+/* PRAYER LIST */
+.prayer-list{display:flex;flex-direction:column;gap:0.6rem;}
+.prayer-card{display:flex;align-items:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:1rem;padding:0.875rem 1rem;gap:0.875rem;cursor:pointer;transition:all 0.3s;}
+.prayer-card.done{background:linear-gradient(135deg,rgba(34,197,94,0.12),rgba(34,197,94,0.04));border-color:rgba(34,197,94,0.25);cursor:default;}
+.prayer-card:not(.done):hover{background:rgba(99,102,241,0.08);border-color:rgba(99,102,241,0.2);}
+.prayer-icon{width:42px;height:42px;border-radius:0.75rem;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;}
+.prayer-card.done .prayer-icon{background:rgba(34,197,94,0.15);}
+.prayer-name{font-weight:700;font-size:0.95rem;color:white;}
+.prayer-card.done .prayer-name{color:#4ade80;}
+.prayer-time{color:#64748b;font-size:0.75rem;}
+.badge{font-size:0.7rem;color:#6366f1;background:rgba(99,102,241,0.1);padding:0.25rem 0.6rem;border-radius:9999px;font-weight:600;margin-left:auto;white-space:nowrap;}
 
-.lang-tile-flag { font-size: 2rem; display: block; margin-bottom: 0.6rem; }
-.lang-tile-name {
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--text);
-  display: block;
-  margin-bottom: 0.2rem;
-}
-.lang-tile-native {
-  font-size: 0.8rem;
-  color: var(--text2);
-}
-.lang-tile[data-lang="bn"] .lang-tile-native { font-family: 'Noto Sans Bengali', sans-serif; }
-.lang-tile[data-lang="ur"] .lang-tile-native { font-family: 'Noto Nastaliq Urdu', serif; }
+/* INFO BOX */
+.info-box{margin-top:1.5rem;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.15);border-radius:0.875rem;padding:0.875rem 1rem;color:#818cf8;font-size:0.75rem;text-align:center;line-height:1.7;}
 
-/* ═══════════════════════════════════════
-   MAIN APP
-═══════════════════════════════════════ */
-#mainApp {
-  display: none;
-  min-height: 100vh;
-  position: relative;
-  z-index: 1;
-  padding-bottom: 6rem;
-}
+/* TIME SETUP */
+.section-title{color:#818cf8;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:1rem;}
+.time-setup-card{background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);border-radius:1.25rem;padding:1.25rem;margin-bottom:1.5rem;}
+.time-row{display:flex;align-items:center;gap:0.875rem;padding:0.75rem 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.time-row:last-child{border-bottom:none;}
+.time-icon{font-size:1.4rem;width:36px;text-align:center;}
+.time-label{flex:1;font-weight:600;font-size:0.9rem;color:white;}
+.time-input{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:0.6rem;padding:0.4rem 0.6rem;color:white;font-size:0.9rem;font-family:inherit;width:90px;text-align:center;outline:none;}
+.time-input:focus{border-color:rgba(34,197,94,0.5);}
+.save-times-btn{width:100%;padding:0.875rem;border-radius:1rem;background:linear-gradient(135deg,#22c55e,#16a34a);border:none;color:white;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:1rem;}
 
-/* ── HEADER ── */
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba(10,15,30,0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
-  padding: 0.875rem 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.header-left { display: flex; align-items: center; gap: 0.75rem; }
-.header-icon {
-  width: 38px; height: 38px;
-  background: linear-gradient(135deg, #d4a853, #b8860b);
-  border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.2rem;
-  box-shadow: 0 4px 12px rgba(212,168,83,0.3);
-  flex-shrink: 0;
-}
-.header-title {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: white;
-  line-height: 1.2;
-}
-.header-sub {
-  font-size: 0.65rem;
-  color: var(--gold);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-.header-title.bn, .header-sub.bn { font-family: 'Noto Sans Bengali', sans-serif; }
-.header-title.ur, .header-sub.ur { font-family: 'Noto Nastaliq Urdu', serif; }
+/* OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:1rem;animation:fadeIn 0.3s ease;}
+.overlay-center{align-items:center;}
 
-/* Lang switch pill */
-.switch-lang-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: var(--surface);
-  border: 1px solid var(--border2);
-  border-radius: 2rem;
-  padding: 0.4rem 0.75rem;
-  color: var(--text2);
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
-}
-.switch-lang-btn:hover { border-color: var(--gold); color: var(--gold); }
-.switch-lang-btn span { font-size: 1rem; }
+/* HADITH POPUP */
+.hadith-box{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid rgba(99,102,241,0.4);border-radius:1.5rem 1.5rem 1rem 1rem;padding:1.5rem;max-width:420px;width:100%;box-shadow:0 -8px 40px rgba(99,102,241,0.3);animation:slideUp 0.4s cubic-bezier(.2,.8,.4,1);}
+.hadith-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;}
+.hadith-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.hadith-subtitle{color:#a5b4fc;font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;}
+.hadith-title-text{color:white;font-size:1rem;font-weight:700;}
+.hadith-body{background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.2);border-radius:1rem;padding:1rem;margin-bottom:1.25rem;}
+.hadith-text{color:#e2e8f0;font-size:0.9rem;line-height:1.7;font-style:italic;}
+.not-possible-btn{width:100%;padding:0.65rem;border-radius:0.75rem;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:#f87171;font-size:0.8rem;cursor:pointer;font-family:inherit;margin-bottom:0.5rem;}
+.dismiss-btn{width:100%;padding:0.75rem;border-radius:0.75rem;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;font-size:0.85rem;cursor:pointer;font-family:inherit;}
 
-/* ── CONTENT ── */
-.container {
-  padding: 1.5rem 1.25rem;
-  max-width: 480px;
-  margin: 0 auto;
-}
+/* NOT POSSIBLE MODAL */
+.modal-box{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid rgba(239,68,68,0.3);border-radius:1.5rem;padding:1.5rem;max-width:400px;width:100%;animation:slideUp 0.3s ease;}
+.modal-title{color:white;font-size:1rem;font-weight:700;margin-bottom:0.5rem;}
+.modal-sub{color:#94a3b8;font-size:0.8rem;margin-bottom:1rem;line-height:1.5;}
+.reason-textarea{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:0.875rem;padding:0.875rem;color:white;font-size:0.85rem;font-family:inherit;resize:none;height:100px;outline:none;margin-bottom:1rem;}
+.reason-textarea:focus{border-color:rgba(239,68,68,0.4);}
+.modal-confirm{width:100%;padding:0.8rem;border-radius:0.875rem;background:linear-gradient(135deg,#ef4444,#dc2626);border:none;color:white;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:inherit;}
+.modal-cancel{width:100%;padding:0.7rem;border-radius:0.875rem;background:transparent;border:1px solid rgba(255,255,255,0.1);color:#94a3b8;font-size:0.85rem;cursor:pointer;font-family:inherit;margin-top:0.5rem;}
 
-/* ── PROGRESS HERO ── */
-.hero-card {
-  background: linear-gradient(135deg, #111827 0%, #1a2236 100%);
-  border: 1px solid rgba(212,168,83,0.2);
-  border-radius: 1.75rem;
-  padding: 2rem 1.5rem 1.75rem;
-  margin-bottom: 1.5rem;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
-}
-.hero-card::before {
-  content: '';
-  position: absolute;
-  top: -50px; right: -50px;
-  width: 200px; height: 200px;
-  background: radial-gradient(circle, rgba(212,168,83,0.1) 0%, transparent 70%);
-  border-radius: 50%;
-}
-.hero-card::after {
-  content: '';
-  position: absolute;
-  bottom: -30px; left: -30px;
-  width: 150px; height: 150px;
-  background: radial-gradient(circle, rgba(45,212,191,0.07) 0%, transparent 70%);
-  border-radius: 50%;
-}
+/* ALARM */
+.alarm-overlay{position:fixed;inset:0;background:#020617;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:1.5rem;animation:fadeIn 0.4s ease;}
+.alarm-icon-big{font-size:4rem;animation:pulse 1s ease-in-out infinite;}
+.alarm-title{color:white;font-size:1.5rem;font-weight:800;text-align:center;}
+.alarm-prayer-name{color:#818cf8;font-weight:600;text-align:center;}
+.mode-select{width:100%;max-width:360px;}
+.mode-label{color:#94a3b8;text-align:center;margin-bottom:1rem;font-size:0.9rem;}
+.mode-btn{display:flex;align-items:center;gap:0.875rem;padding:1rem 1.25rem;border-radius:1rem;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.1);color:white;font-size:1rem;font-weight:600;cursor:pointer;text-align:left;transition:all 0.2s;width:100%;margin-bottom:0.75rem;font-family:inherit;}
+.mode-btn:hover{background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);}
+.mode-emoji{font-size:1.5rem;}
+.not-possible-alarm-btn{display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1.25rem;border-radius:1rem;background:rgba(239,68,68,0.08);border:1.5px solid rgba(239,68,68,0.2);color:#f87171;font-size:0.9rem;font-weight:600;cursor:pointer;text-align:left;width:100%;max-width:360px;font-family:inherit;}
 
-.hero-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-  position: relative;
-  z-index: 1;
-}
-.hero-label {
-  font-size: 0.7rem;
-  color: var(--gold);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.hero-date {
-  font-size: 0.7rem;
-  color: var(--text3);
-  font-weight: 500;
-}
+/* CAMERA */
+.camera-box{width:100%;max-width:360px;background:#0f172a;border-radius:1.5rem;overflow:hidden;border:2px solid #6366f1;}
+.camera-box.home-mode{border-color:#10b981;}
+.camera-view{width:100%;height:240px;background:#1e293b;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#cameraVideo{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.mosque-guide{position:absolute;inset:1rem;border:2px dashed rgba(99,102,241,0.7);border-radius:0.75rem;display:flex;align-items:center;justify-content:center;font-size:2rem;opacity:0.6;}
+.feet-guide{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);display:flex;gap:2rem;font-size:2.5rem;opacity:0.6;}
+.camera-bottom{padding:1rem;text-align:center;}
+.camera-guide-text{color:#cbd5e1;font-size:0.85rem;margin-bottom:1rem;line-height:1.5;}
+.capture-btn{width:100%;padding:0.875rem;border-radius:0.875rem;background:linear-gradient(135deg,#6366f1,#818cf8);border:none;color:white;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;}
+.capture-btn.home{background:linear-gradient(135deg,#10b981,#34d399);}
 
-.hero-center {
-  display: flex;
-  align-items: center;
-  gap: 1.75rem;
-  position: relative;
-  z-index: 1;
-}
+/* SUCCESS */
+.success-screen{text-align:center;animation:fadeIn 0.4s ease;}
+.success-icon{font-size:5rem;margin-bottom:0.5rem;}
+.success-text{color:#22c55e;font-size:1.2rem;font-weight:700;}
 
-/* Ring */
-.ring-wrap { position: relative; flex-shrink: 0; }
-.ring-svg { transform: rotate(-90deg); display: block; }
-.ring-bg { fill: none; stroke: rgba(255,255,255,0.06); }
-.ring-track { fill: none; stroke: rgba(212,168,83,0.08); }
-.ring-fg {
-  fill: none;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 1s cubic-bezier(.3,1.2,.5,1), stroke 0.5s;
-}
-.ring-inner {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-.ring-pct {
-  font-size: 1.8rem;
-  font-weight: 800;
-  color: white;
-  line-height: 1;
-}
-.ring-frac {
-  font-size: 0.65rem;
-  color: var(--text2);
-  margin-top: 3px;
-  font-weight: 500;
-}
+/* TRACK */
+.tab-bar{display:flex;gap:0.5rem;margin-bottom:1.5rem;background:rgba(255,255,255,0.04);border-radius:1rem;padding:0.3rem;}
+.tab{flex:1;padding:0.6rem;border-radius:0.75rem;border:none;background:transparent;color:#64748b;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s;}
+.tab.active{background:rgba(99,102,241,0.2);color:#a5b4fc;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-bottom:1.5rem;}
+.stat-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:1rem;padding:1rem;text-align:center;}
+.stat-num{font-size:1.5rem;font-weight:800;color:white;}
+.stat-label{font-size:0.7rem;color:#64748b;margin-top:0.25rem;}
+.stat-card.green .stat-num{color:#4ade80;}
+.stat-card.red .stat-num{color:#f87171;}
+.stat-card.yellow .stat-num{color:#fbbf24;}
+.qada-list{display:flex;flex-direction:column;gap:0.5rem;}
+.qada-item{display:flex;align-items:center;gap:0.875rem;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15);border-radius:1rem;padding:0.875rem 1rem;}
+.qada-info{flex:1;}
+.qada-name{color:#f87171;font-weight:700;font-size:0.9rem;}
+.qada-date{color:#64748b;font-size:0.72rem;margin-top:2px;}
+.qada-reason{color:#94a3b8;font-size:0.75rem;margin-top:3px;font-style:italic;}
+.qada-clear-btn{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);border-radius:0.6rem;padding:0.4rem 0.7rem;color:#4ade80;font-size:0.72rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.empty-state{text-align:center;padding:2rem;color:#374151;font-size:0.85rem;}
+.empty-icon{font-size:2.5rem;margin-bottom:0.5rem;}
+.bar-chart{display:flex;gap:0.4rem;align-items:flex-end;height:100px;margin-bottom:0.5rem;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:0.25rem;}
+.bar-fill{width:100%;border-radius:0.3rem;min-height:4px;transition:height 0.5s ease;}
+.bar-label{font-size:0.6rem;color:#64748b;}
 
-/* Hero right text */
-.hero-right { flex: 1; }
-.hero-msg {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.55;
-  margin-bottom: 0.75rem;
-}
-.hero-msg.bn { font-family: 'Noto Sans Bengali', sans-serif; font-size: 0.88rem; }
-.hero-msg.ur { font-family: 'Noto Nastaliq Urdu', serif; font-size: 0.95rem; }
-
-/* Dot tracker */
-.dot-track {
-  display: flex;
-  gap: 5px;
-}
-.dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.12);
-  transition: all 0.4s cubic-bezier(.3,1.4,.6,1);
-}
-.dot.filled {
-  background: var(--gold);
-  box-shadow: 0 0 8px rgba(212,168,83,0.5);
-}
-
-.hero-reset {
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  position: relative;
-  z-index: 1;
-}
-.reset-icon { font-size: 0.75rem; opacity: 0.4; }
-.reset-txt {
-  font-size: 0.65rem;
-  color: var(--text3);
-  font-weight: 500;
-}
-.reset-txt.bn { font-family: 'Noto Sans Bengali', sans-serif; }
-.reset-txt.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-
-/* ── SECTION HEADER ── */
-.section-head {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.875rem;
-}
-.section-line {
-  height: 2px;
-  flex: 1;
-  background: linear-gradient(90deg, rgba(212,168,83,0.3), transparent);
-  border-radius: 1px;
-}
-.section-label {
-  font-size: 0.65rem;
-  color: var(--gold);
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-
-/* ── PRAYER CARDS ── */
-.prayer-list { display: flex; flex-direction: column; gap: 0.55rem; }
-.prayer-card {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 1.1rem;
-  padding: 0.875rem 1rem;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(.2,.8,.4,1);
-  position: relative;
-  overflow: hidden;
-}
-.prayer-card::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 3px;
-  background: var(--gold);
-  border-radius: 0 2px 2px 0;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.prayer-card:hover::before { opacity: 1; }
-.prayer-card:hover {
-  background: var(--surface2);
-  border-color: rgba(212,168,83,0.25);
-  transform: translateX(3px);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-}
-.prayer-card.done {
-  background: linear-gradient(135deg, rgba(74,222,128,0.07), rgba(74,222,128,0.03));
-  border-color: rgba(74,222,128,0.2);
-  cursor: default;
-  transform: none;
-}
-.prayer-card.done::before { background: var(--green); opacity: 1; }
-.prayer-card.done:hover { transform: none; box-shadow: none; }
-
-.prayer-icon-wrap {
-  width: 44px; height: 44px;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.05);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.3rem;
-  flex-shrink: 0;
-  transition: all 0.3s;
-}
-.prayer-card:not(.done):hover .prayer-icon-wrap {
-  background: var(--gold-dim);
-}
-.prayer-card.done .prayer-icon-wrap {
-  background: var(--green-dim);
-}
-
-.prayer-info { flex: 1; min-width: 0; }
-.prayer-name {
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--text);
-  margin-bottom: 2px;
-}
-.prayer-name.bn { font-family: 'Noto Sans Bengali', sans-serif; font-size: 0.9rem; }
-.prayer-name.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-.prayer-card.done .prayer-name { color: var(--green); }
-
-.prayer-time {
-  font-size: 0.72rem;
-  color: var(--text2);
-  font-weight: 400;
-}
-.prayer-time.bn { font-family: 'Noto Sans Bengali', sans-serif; }
-.prayer-time.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-
-.prayer-right { flex-shrink: 0; }
-.status-badge {
-  font-size: 0.67rem;
-  font-weight: 700;
-  padding: 0.3rem 0.65rem;
-  border-radius: 99px;
-  letter-spacing: 0.04em;
-}
-.status-badge.pending {
-  background: var(--gold-dim);
-  color: var(--gold);
-  border: 1px solid rgba(212,168,83,0.2);
-}
-.status-badge.done-badge {
-  background: var(--green-dim);
-  color: var(--green);
-  border: 1px solid rgba(74,222,128,0.2);
-}
-.status-badge.bn { font-family: 'Noto Sans Bengali', sans-serif; }
-.status-badge.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-
-/* ── DEMO TIP ── */
-.tip-card {
-  margin-top: 1.5rem;
-  background: rgba(45,212,191,0.05);
-  border: 1px solid rgba(45,212,191,0.15);
-  border-radius: 1rem;
-  padding: 1rem;
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
-}
-.tip-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
-.tip-text {
-  font-size: 0.75rem;
-  color: var(--teal);
-  line-height: 1.6;
-  font-weight: 500;
-}
-.tip-text.bn { font-family: 'Noto Sans Bengali', sans-serif; font-size: 0.72rem; }
-.tip-text.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-
-/* ═══════════════════════════════════════
-   HADITH POPUP
-═══════════════════════════════════════ */
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  z-index: 400;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 1rem;
-  animation: fadeIn 0.25s ease;
-}
-
-.hadith-sheet {
-  background: var(--surface);
-  border: 1px solid rgba(212,168,83,0.25);
-  border-radius: 1.75rem 1.75rem 1.25rem 1.25rem;
-  padding: 1.5rem;
-  width: 100%;
-  max-width: 440px;
-  box-shadow: 0 -12px 60px rgba(212,168,83,0.12), 0 -4px 20px rgba(0,0,0,0.5);
-  animation: slideUp 0.4s cubic-bezier(.2,.9,.4,1);
-}
-
-/* Pull indicator */
-.sheet-handle {
-  width: 36px; height: 4px;
-  background: rgba(255,255,255,0.15);
-  border-radius: 2px;
-  margin: 0 auto 1.25rem;
-}
-
-.hadith-top {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  margin-bottom: 1.25rem;
-}
-.hadith-avatar {
-  width: 46px; height: 46px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #b8860b, #d4a853);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.4rem;
-  box-shadow: 0 4px 16px rgba(212,168,83,0.35);
-  flex-shrink: 0;
-}
-.hadith-label {
-  font-size: 0.65rem;
-  color: var(--gold);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: 3px;
-}
-.hadith-label.bn { font-family: 'Noto Sans Bengali', sans-serif; letter-spacing: 0; }
-.hadith-label.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-.hadith-prayer-name {
-  font-size: 1rem;
-  font-weight: 700;
-  color: white;
-}
-.hadith-prayer-name.bn { font-family: 'Noto Sans Bengali', sans-serif; }
-.hadith-prayer-name.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-
-.hadith-body {
-  background: linear-gradient(135deg, rgba(212,168,83,0.07), rgba(212,168,83,0.03));
-  border: 1px solid rgba(212,168,83,0.15);
-  border-radius: 1.1rem;
-  padding: 1.1rem;
-  margin-bottom: 1rem;
-  position: relative;
-}
-.hadith-quote-mark {
-  font-family: 'Amiri', serif;
-  font-size: 3rem;
-  color: var(--gold);
-  opacity: 0.25;
-  line-height: 0.5;
-  position: absolute;
-  top: 1rem; left: 1rem;
-}
-.hadith-txt {
-  font-size: 0.88rem;
-  line-height: 1.75;
-  color: #cbd5e1;
-  font-style: italic;
-  padding-top: 0.75rem;
-  position: relative;
-  z-index: 1;
-}
-.hadith-txt.bn { font-family: 'Noto Sans Bengali', sans-serif; font-size: 0.83rem; font-style: normal; }
-.hadith-txt.ur { font-family: 'Noto Nastaliq Urdu', serif; font-style: normal; direction: rtl; }
-.hadith-txt.ms { font-style: italic; }
-
-.hadith-dismiss {
-  width: 100%;
-  padding: 0.875rem;
-  border-radius: 0.875rem;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid var(--border2);
-  color: var(--text2);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
-}
-.hadith-dismiss.bn { font-family: 'Noto Sans Bengali', sans-serif; }
-.hadith-dismiss.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-.hadith-dismiss:hover { background: rgba(255,255,255,0.09); color: white; }
-
-/* ═══════════════════════════════════════
-   ALARM SCREEN
-═══════════════════════════════════════ */
-.alarm-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 600;
-  background: #060c1a;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 1.5rem;
-  gap: 1.5rem;
-  animation: fadeIn 0.35s ease;
-}
-
-/* ripple behind alarm icon */
-.alarm-ripple {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.alarm-ripple::before, .alarm-ripple::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(212,168,83,0.3);
-  animation: rippleOut 2s ease-out infinite;
-}
-.alarm-ripple::before { width: 90px; height: 90px; animation-delay: 0s; }
-.alarm-ripple::after { width: 130px; height: 130px; animation-delay: 0.5s; }
-.alarm-emoji {
-  font-size: 3.5rem;
-  animation: floatIcon 2s ease-in-out infinite;
-  position: relative;
-  z-index: 1;
-}
-
-.alarm-heading {
-  text-align: center;
-}
-.alarm-title {
-  font-family: 'Amiri', serif;
-  font-size: 1.6rem;
-  color: white;
-  font-weight: 700;
-}
-.alarm-title.bn { font-family: 'Noto Sans Bengali', sans-serif; font-size: 1.3rem; }
-.alarm-title.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-
-.alarm-prayer-label {
-  font-size: 0.85rem;
-  color: var(--gold);
-  font-weight: 600;
-  margin-top: 0.4rem;
-}
-.alarm-prayer-label.bn { font-family: 'Noto Sans Bengali', sans-serif; }
-.alarm-prayer-label.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-
-/* divider */
-.alarm-divider {
-  width: 48px; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  border-radius: 1px;
-}
-
-/* Mode buttons */
-.mode-grid {
-  width: 100%;
-  max-width: 360px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.mode-label-txt {
-  font-size: 0.7rem;
-  color: var(--text2);
-  text-align: center;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-.mode-label-txt.bn { font-family: 'Noto Sans Bengali', sans-serif; letter-spacing: 0; font-size: 0.75rem; }
-.mode-label-txt.ur { font-family: 'Noto Nastaliq Urdu', serif; letter-spacing: 0; }
-
-.mode-btn {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.1rem 1.25rem;
-  border-radius: 1.1rem;
-  background: var(--surface);
-  border: 1.5px solid var(--border2);
-  color: white;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(.2,.8,.4,1);
-  width: 100%;
-  text-align: left;
-  font-family: inherit;
-}
-.mode-btn.bn { font-family: 'Noto Sans Bengali', sans-serif; font-size: 0.9rem; }
-.mode-btn.ur { font-family: 'Noto Nastaliq Urdu', serif; text-align: right; }
-.mode-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.4); }
-.mode-btn.mosque-btn:hover { border-color: var(--gold); background: var(--gold-dim); }
-.mode-btn.home-btn:hover { border-color: var(--teal); background: var(--teal-dim); }
-.mode-btn-emoji { font-size: 1.6rem; }
-.mode-btn-sub {
-  font-size: 0.7rem;
-  color: var(--text2);
-  font-weight: 400;
-  margin-top: 1px;
-}
-.mode-btn-sub.bn { font-family: 'Noto Sans Bengali', sans-serif; }
-.mode-btn-sub.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-
-/* ── Camera Box ── */
-.camera-wrapper {
-  width: 100%;
-  max-width: 360px;
-  animation: fadeIn 0.3s ease;
-}
-
-.cam-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.875rem;
-}
-.cam-dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: #ef4444;
-  animation: pulse2 1s ease-in-out infinite;
-}
-.cam-live {
-  font-size: 0.7rem;
-  color: #ef4444;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-
-.cam-box {
-  border-radius: 1.25rem;
-  overflow: hidden;
-  border: 2px solid var(--gold);
-  background: #0d1117;
-  box-shadow: 0 8px 40px rgba(212,168,83,0.15);
-}
-.cam-box.home-mode { border-color: var(--teal); box-shadow: 0 8px 40px rgba(45,212,191,0.12); }
-
-.cam-view {
-  width: 100%;
-  height: 240px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-#cameraVideo {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  position: absolute; inset: 0;
-}
-.cam-overlay-guide {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-.cam-guide-border {
-  width: calc(100% - 2rem);
-  height: calc(100% - 2rem);
-  border: 1.5px dashed rgba(212,168,83,0.5);
-  border-radius: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.5rem;
-}
-.cam-guide-border.home-mode { border-color: rgba(45,212,191,0.5); }
-.cam-feet {
-  position: absolute;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 2rem;
-  font-size: 2rem;
-  opacity: 0.5;
-}
-
-.cam-bottom { padding: 1rem; }
-.cam-guide-txt {
-  font-size: 0.8rem;
-  color: var(--text2);
-  text-align: center;
-  margin-bottom: 0.875rem;
-  line-height: 1.5;
-}
-.cam-guide-txt.bn { font-family: 'Noto Sans Bengali', sans-serif; font-size: 0.75rem; }
-.cam-guide-txt.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-
-.capture-btn {
-  width: 100%;
-  padding: 0.9rem;
-  border-radius: 0.875rem;
-  background: linear-gradient(135deg, #b8860b, #d4a853);
-  border: none;
-  color: #0a0f1e;
-  font-size: 0.95rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
-  letter-spacing: 0.02em;
-  box-shadow: 0 4px 20px rgba(212,168,83,0.35);
-}
-.capture-btn.home-mode { background: linear-gradient(135deg, #0d9488, #2dd4bf); box-shadow: 0 4px 20px rgba(45,212,191,0.3); }
-.capture-btn.bn { font-family: 'Noto Sans Bengali', sans-serif; }
-.capture-btn.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-.capture-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
-.capture-btn:active { transform: scale(0.98); }
-
-/* ── Success ── */
-.success-wrap {
-  text-align: center;
-  animation: scaleIn 0.4s cubic-bezier(.2,1.4,.4,1);
-}
-.success-check { font-size: 5rem; margin-bottom: 0.5rem; }
-.success-msg {
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: var(--green);
-}
-.success-msg.bn { font-family: 'Noto Sans Bengali', sans-serif; }
-.success-msg.ur { font-family: 'Noto Nastaliq Urdu', serif; }
-
-/* ═══════════════════════════════════════
-   LANG SWITCH OVERLAY (returns to lang screen)
-═══════════════════════════════════════ */
-#langSwitchOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.8);
-  backdrop-filter: blur(16px);
-  z-index: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  animation: fadeIn 0.25s ease;
-}
-.lang-switch-card {
-  background: var(--surface);
-  border: 1px solid rgba(212,168,83,0.25);
-  border-radius: 1.75rem;
-  padding: 2rem 1.5rem;
-  width: 100%;
-  max-width: 360px;
-  box-shadow: var(--shadow);
-  animation: scaleIn 0.35s cubic-bezier(.2,.9,.4,1);
-}
-.lang-switch-title {
-  font-family: 'Amiri', serif;
-  font-size: 1.3rem;
-  color: var(--gold2);
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
-.lang-switch-close {
-  width: 100%;
-  margin-top: 0.75rem;
-  padding: 0.75rem;
-  border-radius: 0.875rem;
-  background: transparent;
-  border: 1px solid var(--border2);
-  color: var(--text2);
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
-}
-.lang-switch-close:hover { background: rgba(255,255,255,0.05); color: white; }
-
-/* ═══════════════════════════════════════
-   ANIMATIONS
-═══════════════════════════════════════ */
-@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
-@keyframes slideUp { from { transform: translateY(40px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
-@keyframes scaleIn { from { transform: scale(0.85); opacity: 0 } to { transform: scale(1); opacity: 1 } }
-@keyframes pulse2 { 0%,100% { opacity: 1 } 50% { opacity: 0.4 } }
-@keyframes floatIcon { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
-@keyframes rippleOut { 0% { transform: scale(0.6); opacity: 0.6 } 100% { transform: scale(1.8); opacity: 0 } }
-@keyframes twinkle { 0%,100% { opacity: 0.3 } 50% { opacity: 1 } }
-@keyframes cardIn {
-  from { opacity: 0; transform: translateY(16px) }
-  to   { opacity: 1; transform: translateY(0) }
-}
-
-::-webkit-scrollbar { width: 0; }
-
-/* RTL adjustments */
-body.rtl .prayer-card { direction: rtl; }
-body.rtl .prayer-card::before { left: auto; right: 0; border-radius: 2px 0 0 2px; }
-body.rtl .prayer-card:hover { transform: translateX(-3px); }
-body.rtl .section-line { background: linear-gradient(270deg, rgba(212,168,83,0.3), transparent); }
-body.rtl .hadith-quote-mark { left: auto; right: 1rem; }
-body.rtl .mode-btn { text-align: right; }
-body.rtl .hero-center { flex-direction: row-reverse; }
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+::-webkit-scrollbar{width:0;}
 </style>
 </head>
 <body>
-<div class="geo-bg">
-  <div class="geo-lines"></div>
+
+<!-- ========== LANGUAGE SELECT ========== -->
+<div id="pgLang" class="lang-select-page">
+  <div class="ls-logo">🕌</div>
+  <h2>Smart Namaz Reminder</h2>
+  <p>আপনার ভাষা বেছে নিন<br>Choose your language</p>
+  <button class="lang-card" onclick="pickLang('bn')">
+    <span class="lc-flag">🇧🇩</span>
+    <span>বাংলা<span class="lc-sub">Bangla</span></span>
+  </button>
+  <button class="lang-card" onclick="pickLang('en')">
+    <span class="lc-flag">🇬🇧</span>
+    <span>English<span class="lc-sub">English</span></span>
+  </button>
+  <button class="lang-card" onclick="pickLang('ur')">
+    <span class="lc-flag">🇵🇰</span>
+    <span>اردو<span class="lc-sub">Urdu</span></span>
+  </button>
+  <button class="lang-card" onclick="pickLang('ms')">
+    <span class="lc-flag">🇲🇾</span>
+    <span>Bahasa Malaysia<span class="lc-sub">Malay</span></span>
+  </button>
 </div>
 
-<!-- ═══ LANGUAGE SELECTION SCREEN ═══ -->
-<div id="langScreen">
-  <div class="geo-bg"><div class="geo-lines"></div></div>
-  <div class="lang-screen-top">
-    <span class="lang-screen-crescent">🌙</span>
-    <div class="lang-screen-title">Smart Namaz Reminder</div>
-    <div class="lang-screen-sub">Select your language to begin</div>
-  </div>
-
-  <div class="lang-grid">
-    <div class="lang-tile" data-lang="en" onclick="selectLanguage('en')">
-      <span class="lang-tile-flag">🇬🇧</span>
-      <span class="lang-tile-name">English</span>
-      <span class="lang-tile-native">English</span>
-    </div>
-    <div class="lang-tile" data-lang="bn" onclick="selectLanguage('bn')">
-      <span class="lang-tile-flag">🇧🇩</span>
-      <span class="lang-tile-name">বাংলা</span>
-      <span class="lang-tile-native">Bengali</span>
-    </div>
-    <div class="lang-tile" data-lang="ms" onclick="selectLanguage('ms')">
-      <span class="lang-tile-flag">🇲🇾</span>
-      <span class="lang-tile-name">Malaysia</span>
-      <span class="lang-tile-native">Bahasa Melayu</span>
-    </div>
-    <div class="lang-tile" data-lang="ur" onclick="selectLanguage('ur')">
-      <span class="lang-tile-flag">🇵🇰</span>
-      <span class="lang-tile-name">اردو</span>
-      <span class="lang-tile-native">Urdu</span>
-    </div>
-  </div>
+<!-- ========== LANDING ========== -->
+<div id="pgHome" style="display:none" class="landing">
+  <div class="landing-logo">🕌</div>
+  <h1 id="lTitle"></h1>
+  <p id="lSub"></p>
+  <button class="landing-btn btn-demo" onclick="goDemo()">
+    <span class="lb-icon">🎮</span>
+    <span><span id="lDemo"></span><span class="lb-desc" id="lDemoDesc"></span></span>
+  </button>
+  <button class="landing-btn btn-start" onclick="goStart()">
+    <span class="lb-icon">🚀</span>
+    <span><span id="lStart"></span><span class="lb-desc" id="lStartDesc"></span></span>
+  </button>
+  <button class="landing-btn btn-track" onclick="goTrack()">
+    <span class="lb-icon">📊</span>
+    <span><span id="lTrack"></span><span class="lb-desc" id="lTrackDesc"></span></span>
+  </button>
+  <button class="change-lang-btn" onclick="showPage('pgLang')" id="lChangeLang"></button>
 </div>
 
-<!-- ═══ MAIN APP ═══ -->
-<div id="mainApp">
-  <!-- Header -->
+<!-- ========== DEMO PAGE ========== -->
+<div id="pgDemo" style="display:none">
   <div class="header">
-    <div class="header-left">
-      <div class="header-icon">🕌</div>
-      <div>
-        <div class="header-title" id="headerTitle">Smart Namaz</div>
-        <div class="header-sub" id="headerSub">Daily Prayer Companion</div>
+    <div><h1 id="dTitle"></h1><p id="dSub"></p></div>
+    <div style="display:flex;gap:0.5rem;align-items:center">
+      <div class="lang-wrap">
+        <button class="lang-btn" id="dLangBtn" onclick="toggleDD('dDD')"></button>
+        <div class="lang-dropdown" id="dDD">
+          <button class="lang-opt" onclick="switchLang('bn','dDD')">🇧🇩 বাংলা</button>
+          <button class="lang-opt" onclick="switchLang('en','dDD')">🇬🇧 English</button>
+          <button class="lang-opt" onclick="switchLang('ur','dDD')">🇵🇰 اردو</button>
+          <button class="lang-opt" onclick="switchLang('ms','dDD')">🇲🇾 Malaysia</button>
+        </div>
       </div>
+      <button class="back-btn" id="dBack" onclick="goHome()"></button>
     </div>
-    <button class="switch-lang-btn" onclick="openLangSwitch()">
-      <span id="langFlag">🌐</span>
-      <span id="langSwitchLabel">Language</span>
-    </button>
   </div>
-
-  <!-- Content -->
   <div class="container">
-    <!-- Hero Progress Card -->
-    <div class="hero-card">
-      <div class="hero-top">
-        <div class="hero-label" id="heroLabel">Today's Progress</div>
-        <div class="hero-date" id="heroDate"></div>
-      </div>
-      <div class="hero-center">
-        <div class="ring-wrap">
-          <svg class="ring-svg" width="130" height="130">
-            <circle class="ring-bg" cx="65" cy="65" r="54" stroke-width="10"/>
-            <circle class="ring-fg" id="ringFg" cx="65" cy="65" r="54" stroke-width="10"
-              stroke="#d4a853"
-              stroke-dasharray="339.29"
-              stroke-dashoffset="339.29"/>
+    <div class="progress-card">
+      <div class="progress-label" id="dProgLabel"></div>
+      <div class="ring-wrap">
+        <div style="position:relative;width:160px;height:160px">
+          <svg class="ring-svg" width="160" height="160">
+            <circle fill="none" stroke="rgba(255,255,255,0.07)" cx="80" cy="80" r="68" stroke-width="12"/>
+            <circle id="dRing" fill="none" cx="80" cy="80" r="68" stroke-width="12" stroke="#6366f1" stroke-linecap="round" stroke-dasharray="427.26" stroke-dashoffset="427.26" style="transition:stroke-dashoffset 0.8s cubic-bezier(.4,2,.6,1),stroke 0.5s"/>
           </svg>
-          <div class="ring-inner">
-            <div class="ring-pct" id="ringPct">0%</div>
-            <div class="ring-frac" id="ringFrac">0 / 6</div>
+          <div class="ring-text">
+            <div class="ring-percent" id="dPct">0%</div>
+            <div class="ring-count" id="dCount">0/6</div>
           </div>
         </div>
-        <div class="hero-right">
-          <div class="hero-msg" id="heroMsg">Bismillah — Begin your prayers today</div>
-          <div class="dot-track" id="dotTrack"></div>
+      </div>
+      <div class="motivation" id="dMotiv"></div>
+      <div class="reset-note" id="dReset"></div>
+    </div>
+    <div class="prayer-list" id="dPrayerList"></div>
+    <div class="info-box" id="dInfo"></div>
+  </div>
+</div>
+
+<!-- ========== START USE PAGE ========== -->
+<div id="pgStart" style="display:none">
+  <div class="header">
+    <div><h1 id="sTitle"></h1><p id="sSub"></p></div>
+    <div style="display:flex;gap:0.5rem;align-items:center">
+      <div class="lang-wrap">
+        <button class="lang-btn" id="sLangBtn" onclick="toggleDD('sDD')"></button>
+        <div class="lang-dropdown" id="sDD">
+          <button class="lang-opt" onclick="switchLang('bn','sDD')">🇧🇩 বাংলা</button>
+          <button class="lang-opt" onclick="switchLang('en','sDD')">🇬🇧 English</button>
+          <button class="lang-opt" onclick="switchLang('ur','sDD')">🇵🇰 اردو</button>
+          <button class="lang-opt" onclick="switchLang('ms','sDD')">🇲🇾 Malaysia</button>
         </div>
       </div>
-      <div class="hero-reset">
-        <span class="reset-icon">🔄</span>
-        <span class="reset-txt" id="resetTxt">Tracking resets after midnight</span>
+      <button class="back-btn" id="sBack" onclick="goHome()"></button>
+    </div>
+  </div>
+  <div class="container">
+    <div class="section-title" id="sTimeLabel"></div>
+    <div class="time-setup-card">
+      <div id="sTimeRows"></div>
+      <button class="save-times-btn" id="sSaveBtn" onclick="saveTimes()"></button>
+    </div>
+    <div id="sDash" style="display:none">
+      <div class="progress-card" style="margin-bottom:1.25rem">
+        <div class="progress-label" id="sProgLabel"></div>
+        <div class="ring-wrap">
+          <div style="position:relative;width:140px;height:140px">
+            <svg class="ring-svg" width="140" height="140">
+              <circle fill="none" stroke="rgba(255,255,255,0.07)" cx="70" cy="70" r="58" stroke-width="11"/>
+              <circle id="sRing" fill="none" cx="70" cy="70" r="58" stroke-width="11" stroke="#22c55e" stroke-linecap="round" stroke-dasharray="364.42" stroke-dashoffset="364.42" style="transition:stroke-dashoffset 0.8s cubic-bezier(.4,2,.6,1),stroke 0.5s"/>
+            </svg>
+            <div class="ring-text">
+              <div class="ring-percent" id="sPct">0%</div>
+              <div class="ring-count" id="sCount">0/5</div>
+            </div>
+          </div>
+        </div>
+        <div class="motivation" id="sMotiv"></div>
       </div>
-    </div>
-
-    <!-- Section Header -->
-    <div class="section-head">
-      <div class="section-label" id="sectionLabel">Prayer Times</div>
-      <div class="section-line"></div>
-    </div>
-
-    <!-- Prayer List -->
-    <div class="prayer-list" id="prayerList"></div>
-
-    <!-- Tip -->
-    <div class="tip-card">
-      <div class="tip-icon">💡</div>
-      <div class="tip-text" id="tipText">Tap a prayer card to see the full experience</div>
+      <div class="prayer-list" id="sPrayerList"></div>
     </div>
   </div>
 </div>
 
-<!-- ═══ HADITH POPUP ═══ -->
-<div class="overlay" id="hadithOverlay" style="display:none" onclick="handleOverlayClick(event)">
-  <div class="hadith-sheet">
-    <div class="sheet-handle"></div>
-    <div class="hadith-top">
+<!-- ========== TRACK PAGE ========== -->
+<div id="pgTrack" style="display:none">
+  <div class="header">
+    <div><h1 id="tTitle"></h1><p id="tSub"></p></div>
+    <div style="display:flex;gap:0.5rem;align-items:center">
+      <div class="lang-wrap">
+        <button class="lang-btn" id="tLangBtn" onclick="toggleDD('tDD')"></button>
+        <div class="lang-dropdown" id="tDD">
+          <button class="lang-opt" onclick="switchLang('bn','tDD')">🇧🇩 বাংলা</button>
+          <button class="lang-opt" onclick="switchLang('en','tDD')">🇬🇧 English</button>
+          <button class="lang-opt" onclick="switchLang('ur','tDD')">🇵🇰 اردو</button>
+          <button class="lang-opt" onclick="switchLang('ms','tDD')">🇲🇾 Malaysia</button>
+        </div>
+      </div>
+      <button class="back-btn" id="tBack" onclick="goHome()"></button>
+    </div>
+  </div>
+  <div class="container">
+    <div class="tab-bar">
+      <button class="tab active" id="tabW" onclick="setTab('week',this)"></button>
+      <button class="tab" id="tabM" onclick="setTab('month',this)"></button>
+      <button class="tab" id="tabY" onclick="setTab('year',this)"></button>
+      <button class="tab" id="tabQ" onclick="setTab('qada',this)"></button>
+    </div>
+    <div id="tContent"></div>
+  </div>
+</div>
+
+<!-- ========== HADITH POPUP ========== -->
+<div class="overlay" id="hadithOverlay" style="display:none">
+  <div class="hadith-box">
+    <div class="hadith-header">
       <div class="hadith-avatar">🕌</div>
       <div>
-        <div class="hadith-label" id="hadithLabel">Prayer Time Approaching</div>
-        <div class="hadith-prayer-name" id="hadithPrayerName">Fajr — 17 minutes</div>
+        <div class="hadith-subtitle" id="hSub"></div>
+        <div class="hadith-title-text" id="hTitle"></div>
       </div>
     </div>
     <div class="hadith-body">
-      <div class="hadith-quote-mark">"</div>
-      <p class="hadith-txt" id="hadithTxt"></p>
+      <div style="font-size:0.75rem;color:#818cf8;margin-bottom:0.4rem">📖</div>
+      <p class="hadith-text" id="hText"></p>
     </div>
-    <button class="hadith-dismiss" id="hadithDismiss" onclick="dismissHadith()">Remind me later ⏰</button>
+    <button class="not-possible-btn" id="hNotPoss" onclick="openNotPoss()"></button>
+    <button class="dismiss-btn" id="hDismiss" onclick="dismissHadith()"></button>
   </div>
 </div>
 
-<!-- ═══ ALARM SCREEN ═══ -->
-<div class="alarm-screen" id="alarmScreen" style="display:none">
-  <div class="alarm-ripple">
-    <div class="alarm-emoji">🕌</div>
-  </div>
-
-  <div class="alarm-heading">
-    <div class="alarm-title" id="alarmTitle">Prayer Time!</div>
-    <div class="alarm-prayer-label" id="alarmPrayerLabel">Fajr</div>
-  </div>
-
-  <div class="alarm-divider"></div>
-
-  <!-- Mode Select -->
-  <div class="mode-grid" id="modeGrid">
-    <div class="mode-label-txt" id="selectModeLabel">Select Mode</div>
-    <button class="mode-btn mosque-btn" onclick="selectMode('mosque')">
-      <span class="mode-btn-emoji">🕌</span>
-      <div>
-        <div id="mosqueModeLabel">Mosque Mode</div>
-        <div class="mode-btn-sub" id="mosqueModeSubLabel">Pray in congregation</div>
-      </div>
-    </button>
-    <button class="mode-btn home-btn" onclick="selectMode('home')">
-      <span class="mode-btn-emoji">🏠</span>
-      <div>
-        <div id="homeModeLabel">Home / Office Mode</div>
-        <div class="mode-btn-sub" id="homeModeSubLabel">Pray at your location</div>
-      </div>
-    </button>
-  </div>
-
-  <!-- Camera -->
-  <div class="camera-wrapper" id="cameraWrapper" style="display:none">
-    <div class="cam-header">
-      <div class="cam-dot"></div>
-      <div class="cam-live">LIVE</div>
-    </div>
-    <div class="cam-box" id="camBox">
-      <div class="cam-view">
-        <video id="cameraVideo" autoplay playsinline muted></video>
-        <div class="cam-overlay-guide">
-          <div class="cam-guide-border" id="camGuideBorder">🕌</div>
-        </div>
-        <div class="cam-feet" id="camFeet" style="display:none">👣 👣</div>
-      </div>
-      <div class="cam-bottom">
-        <p class="cam-guide-txt" id="camGuideTxt"></p>
-        <button class="capture-btn" id="captureBtn" onclick="capturePhoto()">Capture Photo ✓</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Success -->
-  <div class="success-wrap" id="successWrap" style="display:none">
-    <div class="success-check">✅</div>
-    <div class="success-msg" id="successMsg">Prayer Completed!</div>
+<!-- ========== NOT POSSIBLE MODAL ========== -->
+<div class="overlay overlay-center" id="notPossOverlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title" id="npTitle"></div>
+    <div class="modal-sub" id="npSub"></div>
+    <textarea class="reason-textarea" id="reasonInput" id="npInput"></textarea>
+    <button class="modal-confirm" id="npConfirm" onclick="confirmNotPoss()"></button>
+    <button class="modal-cancel" id="npCancel" onclick="closeNotPoss()"></button>
   </div>
 </div>
 
-<!-- ═══ LANG SWITCH OVERLAY ═══ -->
-<div id="langSwitchOverlay" style="display:none" onclick="handleLangSwitchClick(event)">
-  <div class="lang-switch-card">
-    <div class="lang-switch-title">Change Language</div>
-    <div class="lang-grid">
-      <div class="lang-tile" data-lang="en" onclick="switchLang('en')">
-        <span class="lang-tile-flag">🇬🇧</span>
-        <span class="lang-tile-name">English</span>
-        <span class="lang-tile-native">English</span>
-      </div>
-      <div class="lang-tile" data-lang="bn" onclick="switchLang('bn')">
-        <span class="lang-tile-flag">🇧🇩</span>
-        <span class="lang-tile-name">বাংলা</span>
-        <span class="lang-tile-native">Bengali</span>
-      </div>
-      <div class="lang-tile" data-lang="ms" onclick="switchLang('ms')">
-        <span class="lang-tile-flag">🇲🇾</span>
-        <span class="lang-tile-name">Malaysia</span>
-        <span class="lang-tile-native">Bahasa Melayu</span>
-      </div>
-      <div class="lang-tile" data-lang="ur" onclick="switchLang('ur')">
-        <span class="lang-tile-flag">🇵🇰</span>
-        <span class="lang-tile-name">اردو</span>
-        <span class="lang-tile-native">Urdu</span>
-      </div>
+<!-- ========== ALARM SCREEN ========== -->
+<div class="alarm-overlay" id="alarmScreen" style="display:none">
+  <div class="alarm-icon-big">🕌</div>
+  <div>
+    <div class="alarm-title" id="aTitle"></div>
+    <div class="alarm-prayer-name" id="aPrayerName"></div>
+  </div>
+  <div class="mode-select" id="modeSelect">
+    <div class="mode-label" id="aModeLabel"></div>
+    <button class="mode-btn" onclick="selectMode('mosque')">
+      <span class="mode-emoji">🕌</span><span id="aMosque"></span>
+    </button>
+    <button class="mode-btn" onclick="selectMode('home')">
+      <span class="mode-emoji">🏠</span><span id="aHome"></span>
+    </button>
+    <button class="not-possible-alarm-btn" onclick="openNotPoss()">
+      <span>🚫</span><span id="aNotPoss"></span>
+    </button>
+  </div>
+  <div class="camera-box" id="cameraBox" style="display:none">
+    <div class="camera-view">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <div class="mosque-guide" id="mosqueGuide">🕌</div>
+      <div class="feet-guide" id="feetGuide" style="display:none">👣 👣</div>
     </div>
-    <button class="lang-switch-close" onclick="closeLangSwitch()">✕ Cancel</button>
+    <div class="camera-bottom">
+      <p class="camera-guide-text" id="camGuide"></p>
+      <button class="capture-btn" id="captureBtn" onclick="capturePhoto()"></button>
+    </div>
+  </div>
+  <div class="success-screen" id="successScreen" style="display:none">
+    <div class="success-icon">✅</div>
+    <div class="success-text" id="successTxt"></div>
   </div>
 </div>
 
 <script>
-// ═══════════════════════════════════════
-// DATA
-// ═══════════════════════════════════════
-const L = {
-  en: {
-    dir: 'ltr', flag: '🇬🇧', fontClass: '',
-    headerTitle: 'Smart Namaz', headerSub: 'Daily Prayer Companion',
-    heroLabel: "Today's Progress", resetTxt: '🔄 Tracking resets after midnight',
-    sectionLabel: 'PRAYER TIMES',
-    tipText: 'Tap a prayer card to see the full prayer experience',
-    motivation: ['Bismillah — Begin your prayers today','MashaAllah! Keep going!','Halfway there, keep it up!','Alhamdulillah! Almost done!','Alhamdulillah! All prayers completed! 🎉'],
-    hadithLabel: 'Prayer Time Approaching',
-    dismiss: 'Remind me later ⏰',
-    alarmTitle: 'Prayer Time!',
-    selectMode: 'SELECT MODE',
-    mosqueMode: 'Mosque Mode', mosqueSub: 'Pray in congregation',
-    homeMode: 'Home / Office Mode', homeSub: 'Pray at your location',
-    mosqueCamGuide: 'Take a photo of the mosque minaret or mihrab',
-    homeCamGuide: 'Align your feet with the guide & take a photo of your prayer mat',
-    captureBtn: 'Capture Photo ✓',
-    successMsg: 'Prayer Completed!',
-    pending: 'Pending', done: 'Done',
-    prayers: { fajr:'Fajr', dhuhr:'Dhuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha', tahajjud:'Tahajjud' },
-    times:   { fajr:'5:00 AM', dhuhr:'12:30 PM', asr:'4:00 PM', maghrib:'6:30 PM', isha:'8:00 PM', tahajjud:'3:30 AM' },
-    minLeft: 'min left', langSwitchLabel: 'Language',
+// ============================================================
+// TRANSLATIONS
+// ============================================================
+const T = {
+  bn:{
+    dir:'ltr', langBtn:'বাংলা ▾', back:'← হোম',
+    appName:'স্মার্ট নামাজ রিমাইন্ডার',
+    appTagline:'আপনার দৈনন্দিন নামাজের বিশ্বস্ত সাথী',
+    demoBtn:'Demo', demoDesc:'অ্যাপটি কীভাবে কাজ করে দেখুন',
+    startBtn:'Start Use', startDesc:'নামাজের সময় সেট করে শুরু করুন',
+    trackBtn:'Track Progress', trackDesc:'১ সপ্তাহ · ১ মাস · ১ বছরের রেকর্ড',
+    changeLang:'🌐 ভাষা পরিবর্তন করুন',
+    demoHeader:'স্মার্ট নামাজ রিমাইন্ডার', demoHeaderSub:'Demo',
+    startHeader:'Start Use', startHeaderSub:'নামাজের সময় সেট করুন',
+    trackHeader:'Track Progress', trackHeaderSub:'নামাজের রেকর্ড',
+    progressLabel:'আজকের অগ্রগতি',
+    motivation:['বিসমিল্লাহ — আজকের নামাজ শুরু করুন','মাশাআল্লাহ! চালিয়ে যান!','অর্ধেক পথ পার করেছেন!','আলহামদুলিল্লাহ! প্রায় শেষ!','আলহামদুলিল্লাহ্! সব নামাজ সফল! 🎉'],
+    resetNote:'🔄 রাত ১২টার পর ট্র্যাকিং রিসেট হয়',
+    info:'💡 নামাজ কার্ডে ট্যাপ করুন → হাদিস পপ-আপ → ক্যামেরা যাচাই করুন',
+    timeLabel:'⏰ প্রতিদিনের নামাজের সময়',
+    saveBtn:'✓ সময় সেভ করুন ও শুরু করুন',
+    pending:'বাকি',
+    hadithSub:'নামাজের সময় ঘনিয়ে আসছে',
+    minLeft:'মিনিট বাকি',
+    notPossHadith:'🚫 এই সময় নামাজ পড়া সম্ভব নয়',
+    dismiss:'পরে মনে করিয়ে দাও ⏰',
+    alarmTitle:'নামাজের সময় হয়েছে!',
+    modeLabel:'মোড বেছে নিন',
+    mosqueMode:'মসজিদ মোড', homeMode:'ঘর / অফিস মোড',
+    notPossAlarm:'🚫 এই সময় সম্ভব নয় — কারণ লিখুন',
+    mosqueCam:'মসজিদের মিনার বা মেহরাবের একটি ছবি তুলুন',
+    homeCam:'পায়ের ছাপের গাইড মেলান ও জায়নামাজের ছবি তুলুন',
+    capture:'ছবি তুলুন ✓', done:'সম্পন্ন!',
+    npTitle:'😔 কারণ জানান',
+    npSub:'এই ওয়াক্ত নামাজ কাজা হয়ে যাবে। অনুগ্রহ করে কারণটি লিখুন।',
+    npPlaceholder:'কারণ লিখুন... (যেমন: অফিস মিটিং, অসুস্থ, ঘুমিয়ে ছিলাম...)',
+    npConfirm:'✓ নিশ্চিত করুন — কাজা হিসেবে রেকর্ড করুন', npCancel:'বাতিল করুন',
+    qadaMsg:'কাজা হিসেবে রেকর্ড হয়েছে।\nইনশাআল্লাহ পরে আদায় করুন।',
+    tabW:'১ সপ্তাহ', tabM:'১ মাস', tabY:'১ বছর', tabQ:'কাজা',
+    statDone:'আদায়', statQada:'কাজা', statMiss:'মিস',
+    chartW:'📊 সাপ্তাহিক চার্ট', chartM:'📊 মাসিক চার্ট', chartY:'📊 বার্ষিক চার্ট',
+    qadaListTitle:'🕌 কাজা নামাজের তালিকা',
+    qadaEmpty:'আলহামদুলিল্লাহ!\nকোনো কাজা নামাজ নেই।',
+    qadaClearBtn:'কাজা তুলে\nফেলছি ✓', qadaConfirm:'এই কাজা নামাজ আদায় করেছেন?',
+    days:['রবি','সোম','মঙ্গ','বুধ','বৃহ','শুক্র','শনি'],
+    prayers:{fajr:'ফজর',dhuhr:'যোহর',asr:'আসর',maghrib:'মাগরিব',isha:'এশা',tahajjud:'তাহাজ্জুদ'},
+    times:{fajr:'05:00',dhuhr:'12:30',asr:'16:00',maghrib:'18:30',isha:'20:00',tahajjud:'03:30'}
   },
-  bn: {
-    dir: 'ltr', flag: '🇧🇩', fontClass: 'bn',
-    headerTitle: 'স্মার্ট নামাজ', headerSub: 'আপনার দৈনন্দিন নামাজের সাথী',
-    heroLabel: 'আজকের অগ্রগতি', resetTxt: '🔄 রাত ১২টার পর ট্র্যাকিং রিসেট হয়',
-    sectionLabel: 'নামাজের সময়',
-    tipText: 'নামাজ কার্ডে ট্যাপ করুন → হাদিস পপ-আপ → ক্যামেরা যাচাই',
-    motivation: ['বিসমিল্লাহ — আজকের নামাজ শুরু করুন','মাশাআল্লাহ! চালিয়ে যান!','অর্ধেক পথ পার করেছেন!','আলহামদুলিল্লাহ! প্রায় শেষ!','আলহামদুলিল্লাহ্! আজকের সব নামাজ সম্পন্ন! 🎉'],
-    hadithLabel: 'নামাজের সময় ঘনিয়ে আসছে',
-    dismiss: 'পরে মনে করিয়ে দাও ⏰',
-    alarmTitle: 'নামাজের সময় হয়েছে!',
-    selectMode: 'মোড বেছে নিন',
-    mosqueMode: 'মসজিদ মোড', mosqueSub: 'জামাতে নামাজ পড়ুন',
-    homeMode: 'ঘর / অফিস মোড', homeSub: 'আপনার অবস্থানে নামাজ পড়ুন',
-    mosqueCamGuide: 'মসজিদের মিনার বা মেহরাবের একটি ছবি তুলুন',
-    homeCamGuide: 'পায়ের ছাপের গাইড মেলান ও জায়নামাজের ছবি তুলুন',
-    captureBtn: 'ছবি তুলুন ✓',
-    successMsg: 'নামাজ সম্পন্ন!',
-    pending: 'বাকি', done: 'সম্পন্ন',
-    prayers: { fajr:'ফজর', dhuhr:'যোহর', asr:'আসর', maghrib:'মাগরিব', isha:'এশা', tahajjud:'তাহাজ্জুদ' },
-    times:   { fajr:'ভোর ৫:০০', dhuhr:'দুপুর ১২:৩০', asr:'বিকাল ৪:০০', maghrib:'সন্ধ্যা ৬:৩০', isha:'রাত ৮:০০', tahajjud:'রাত ৩:৩০' },
-    minLeft: 'মিনিট বাকি', langSwitchLabel: 'ভাষা',
+  en:{
+    dir:'ltr', langBtn:'English ▾', back:'← Home',
+    appName:'Smart Namaz Reminder',
+    appTagline:'Your trusted daily prayer companion',
+    demoBtn:'Demo', demoDesc:'See how the app works',
+    startBtn:'Start Use', startDesc:'Set prayer times and begin',
+    trackBtn:'Track Progress', trackDesc:'1 week · 1 month · 1 year records',
+    changeLang:'🌐 Change Language',
+    demoHeader:'Smart Namaz Reminder', demoHeaderSub:'Demo',
+    startHeader:'Start Use', startHeaderSub:'Set your prayer times',
+    trackHeader:'Track Progress', trackHeaderSub:'Prayer Records',
+    progressLabel:"Today's Progress",
+    motivation:['Bismillah — Begin your prayers today','MashaAllah! Keep going!','Halfway there!','Alhamdulillah! Almost done!','Alhamdulillah! All prayers completed! 🎉'],
+    resetNote:'🔄 Tracking resets after midnight',
+    info:'💡 Tap a prayer card → Hadith popup → Camera verify',
+    timeLabel:'⏰ Daily Prayer Times',
+    saveBtn:'✓ Save Times & Start',
+    pending:'Pending',
+    hadithSub:'Prayer Time is Approaching',
+    minLeft:'minutes left',
+    notPossHadith:'🚫 Not possible to pray now',
+    dismiss:'Remind me later ⏰',
+    alarmTitle:'Prayer Time!',
+    modeLabel:'Select Mode',
+    mosqueMode:'Mosque Mode', homeMode:'Home / Office Mode',
+    notPossAlarm:'🚫 Not possible now — Write reason',
+    mosqueCam:'Take a photo of the mosque minaret or mihrab',
+    homeCam:'Align your feet with the guide & take a photo of your prayer mat',
+    capture:'Capture Photo ✓', done:'Done!',
+    npTitle:'😔 Please share the reason',
+    npSub:'This prayer will be recorded as missed. Please write the reason.',
+    npPlaceholder:'Write reason... (e.g. office meeting, sick, sleeping...)',
+    npConfirm:'✓ Confirm — Record as Missed', npCancel:'Cancel',
+    qadaMsg:"Recorded as missed prayer.\nInsha'Allah make it up later.",
+    tabW:'1 Week', tabM:'1 Month', tabY:'1 Year', tabQ:'Missed',
+    statDone:'Prayed', statQada:'Qada', statMiss:'Missed',
+    chartW:'📊 Weekly Chart', chartM:'📊 Monthly Chart', chartY:'📊 Yearly Chart',
+    qadaListTitle:'🕌 Missed Prayer List',
+    qadaEmpty:'Alhamdulillah!\nNo missed prayers.',
+    qadaClearBtn:'Mark as\nMade Up ✓', qadaConfirm:'Have you made up this missed prayer?',
+    days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    prayers:{fajr:'Fajr',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha',tahajjud:'Tahajjud'},
+    times:{fajr:'05:00',dhuhr:'12:30',asr:'16:00',maghrib:'18:30',isha:'20:00',tahajjud:'03:30'}
   },
-  ms: {
-    dir: 'ltr', flag: '🇲🇾', fontClass: '',
-    headerTitle: 'Peringat Solat', headerSub: 'Teman Solat Harian Anda',
-    heroLabel: 'Kemajuan Hari Ini', resetTxt: '🔄 Penjejakan ditetapkan semula selepas tengah malam',
-    sectionLabel: 'WAKTU SOLAT',
-    tipText: 'Ketik kad solat untuk mengalami aliran penuh',
-    motivation: ['Bismillah — Mulakan solat hari ini','MasyaAllah! Teruskan!','Separuh jalan, jangan berhenti!','Alhamdulillah! Hampir selesai!','Alhamdulillah! Semua solat selesai! 🎉'],
-    hadithLabel: 'Waktu Solat Semakin Hampir',
-    dismiss: 'Ingatkan saya kemudian ⏰',
-    alarmTitle: 'Waktu Solat Tiba!',
-    selectMode: 'PILIH MOD',
-    mosqueMode: 'Mod Masjid', mosqueSub: 'Solat berjemaah',
-    homeMode: 'Mod Rumah / Pejabat', homeSub: 'Solat di lokasi anda',
-    mosqueCamGuide: 'Ambil gambar menara atau mihrab masjid',
-    homeCamGuide: 'Sejajarkan kaki dengan panduan & ambil gambar sejadah',
-    captureBtn: 'Ambil Gambar ✓',
-    successMsg: 'Solat Selesai!',
-    pending: 'Belum', done: 'Selesai',
-    prayers: { fajr:'Subuh', dhuhr:'Zohor', asr:'Asar', maghrib:'Maghrib', isha:'Isyak', tahajjud:'Tahajjud' },
-    times:   { fajr:'5:00 PG', dhuhr:'12:30 TG', asr:'4:00 PTG', maghrib:'6:30 PTG', isha:'8:00 MLM', tahajjud:'3:30 PG' },
-    minLeft: 'minit lagi', langSwitchLabel: 'Bahasa',
+  ur:{
+    dir:'rtl', langBtn:'اردو ▾', back:'ہوم ←',
+    appName:'سمارٹ نماز ریمائنڈر',
+    appTagline:'آپ کا قابل اعتماد روزانہ نماز کا ساتھی',
+    demoBtn:'Demo', demoDesc:'دیکھیں یہ ایپ کیسے کام کرتی ہے',
+    startBtn:'Start Use', startDesc:'نماز کے اوقات سیٹ کریں اور شروع کریں',
+    trackBtn:'Track Progress', trackDesc:'1 ہفتہ · 1 مہینہ · 1 سال کا ریکارڈ',
+    changeLang:'🌐 زبان تبدیل کریں',
+    demoHeader:'سمارٹ نماز ریمائنڈر', demoHeaderSub:'Demo',
+    startHeader:'Start Use', startHeaderSub:'نماز کے اوقات سیٹ کریں',
+    trackHeader:'Track Progress', trackHeaderSub:'نماز کا ریکارڈ',
+    progressLabel:'آج کی پیشرفت',
+    motivation:['بسم اللہ — آج کی نماز شروع کریں','ماشاءاللہ! جاری رہیں!','آدھا راستہ طے ہوگیا!','الحمدللہ! تقریباً مکمل!','الحمدللہ! تمام نمازیں مکمل! 🎉'],
+    resetNote:'🔄 آدھی رات کے بعد ٹریکنگ ری سیٹ',
+    info:'💡 نماز کارڈ پر ٹیپ کریں → حدیث پاپ اپ → کیمرہ تصدیق',
+    timeLabel:'⏰ روزانہ نماز کے اوقات',
+    saveBtn:'✓ اوقات محفوظ کریں اور شروع کریں',
+    pending:'باقی',
+    hadithSub:'نماز کا وقت قریب آ رہا ہے',
+    minLeft:'منٹ باقی',
+    notPossHadith:'🚫 ابھی نماز ممکن نہیں',
+    dismiss:'بعد میں یاد دلائیں ⏰',
+    alarmTitle:'نماز کا وقت ہو گیا!',
+    modeLabel:'موڈ منتخب کریں',
+    mosqueMode:'مسجد موڈ', homeMode:'گھر / دفتر موڈ',
+    notPossAlarm:'🚫 ابھی ممکن نہیں — وجہ لکھیں',
+    mosqueCam:'مسجد کے مینار یا محراب کی تصویر لیں',
+    homeCam:'پیروں کو گائیڈ سے ملائیں اور جائے نماز کی تصویر لیں',
+    capture:'تصویر لیں ✓', done:'مکمل!',
+    npTitle:'😔 وجہ بتائیں',
+    npSub:'یہ نماز قضا ہو جائے گی۔ براہ کرم وجہ لکھیں۔',
+    npPlaceholder:'وجہ لکھیں... (مثلاً: دفتری میٹنگ، بیمار، سو رہا تھا...)',
+    npConfirm:'✓ تصدیق کریں — قضا کے طور پر ریکارڈ کریں', npCancel:'منسوخ کریں',
+    qadaMsg:'قضا کے طور پر ریکارڈ ہو گئی۔\nان شاء اللہ بعد میں ادا کریں۔',
+    tabW:'1 ہفتہ', tabM:'1 مہینہ', tabY:'1 سال', tabQ:'قضا',
+    statDone:'ادا', statQada:'قضا', statMiss:'چھوٹی',
+    chartW:'📊 ہفتہ وار چارٹ', chartM:'📊 ماہانہ چارٹ', chartY:'📊 سالانہ چارٹ',
+    qadaListTitle:'🕌 قضا نمازوں کی فہرست',
+    qadaEmpty:'الحمدللہ!\nکوئی قضا نماز نہیں۔',
+    qadaClearBtn:'قضا ادا\nکر لی ✓', qadaConfirm:'کیا آپ نے یہ قضا نماز ادا کر لی؟',
+    days:['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'],
+    prayers:{fajr:'فجر',dhuhr:'ظہر',asr:'عصر',maghrib:'مغرب',isha:'عشاء',tahajjud:'تہجد'},
+    times:{fajr:'05:00',dhuhr:'12:30',asr:'16:00',maghrib:'18:30',isha:'20:00',tahajjud:'03:30'}
   },
-  ur: {
-    dir: 'rtl', flag: '🇵🇰', fontClass: 'ur',
-    headerTitle: 'نماز ریمائنڈر', headerSub: 'آپ کا روزانہ نماز کا ساتھی',
-    heroLabel: 'آج کی پیشرفت', resetTxt: '🔄 آدھی رات کے بعد ٹریکنگ ری سیٹ',
-    sectionLabel: 'نماز کے اوقات',
-    tipText: 'نماز کارڈ پر ٹیپ کریں → حدیث پاپ اپ → کیمرہ تصدیق',
-    motivation: ['بسم اللہ — آج کی نماز شروع کریں','ماشاءاللہ! جاری رہیں!','آدھا راستہ طے ہوگیا!','الحمدللہ! تقریباً مکمل!','الحمدللہ! تمام نمازیں مکمل! 🎉'],
-    hadithLabel: 'نماز کا وقت قریب آ رہا ہے',
-    dismiss: 'بعد میں یاد دلائیں ⏰',
-    alarmTitle: 'نماز کا وقت ہو گیا!',
-    selectMode: 'موڈ منتخب کریں',
-    mosqueMode: 'مسجد موڈ', mosqueSub: 'جماعت سے نماز پڑھیں',
-    homeMode: 'گھر / دفتر موڈ', homeSub: 'اپنی جگہ نماز پڑھیں',
-    mosqueCamGuide: 'مسجد کے مینار یا محراب کی تصویر لیں',
-    homeCamGuide: 'پیروں کو گائیڈ سے ملائیں اور جائے نماز کی تصویر لیں',
-    captureBtn: 'تصویر لیں ✓',
-    successMsg: 'نماز مکمل!',
-    pending: 'باقی', done: 'مکمل',
-    prayers: { fajr:'فجر', dhuhr:'ظہر', asr:'عصر', maghrib:'مغرب', isha:'عشاء', tahajjud:'تہجد' },
-    times:   { fajr:'۵:۰۰ صبح', dhuhr:'۱۲:۳۰ دوپہر', asr:'۴:۰۰ شام', maghrib:'۶:۳۰ شام', isha:'۸:۰۰ رات', tahajjud:'۳:۳۰ رات' },
-    minLeft: 'منٹ باقی', langSwitchLabel: 'زبان',
-  },
+  ms:{
+    dir:'ltr', langBtn:'Malaysia ▾', back:'← Utama',
+    appName:'Peringat Solat Pintar',
+    appTagline:'Teman solat harian anda yang setia',
+    demoBtn:'Demo', demoDesc:'Lihat bagaimana aplikasi ini berfungsi',
+    startBtn:'Start Use', startDesc:'Tetapkan waktu solat dan mulakan',
+    trackBtn:'Track Progress', trackDesc:'Rekod 1 minggu · 1 bulan · 1 tahun',
+    changeLang:'🌐 Tukar Bahasa',
+    demoHeader:'Peringat Solat Pintar', demoHeaderSub:'Demo',
+    startHeader:'Start Use', startHeaderSub:'Tetapkan waktu solat anda',
+    trackHeader:'Track Progress', trackHeaderSub:'Rekod Solat',
+    progressLabel:'Kemajuan Hari Ini',
+    motivation:['Bismillah — Mulakan solat hari ini','MasyaAllah! Teruskan!','Separuh jalan!','Alhamdulillah! Hampir selesai!','Alhamdulillah! Semua solat selesai! 🎉'],
+    resetNote:'🔄 Penjejakan ditetapkan semula selepas tengah malam',
+    info:'💡 Ketuk kad solat → Popup hadis → Sahkan kamera',
+    timeLabel:'⏰ Waktu Solat Harian',
+    saveBtn:'✓ Simpan Waktu & Mulakan',
+    pending:'Belum',
+    hadithSub:'Waktu Solat Semakin Hampir',
+    minLeft:'minit lagi',
+    notPossHadith:'🚫 Tidak dapat solat sekarang',
+    dismiss:'Ingatkan saya kemudian ⏰',
+    alarmTitle:'Waktu Solat Tiba!',
+    modeLabel:'Pilih Mod',
+    mosqueMode:'Mod Masjid', homeMode:'Mod Rumah / Pejabat',
+    notPossAlarm:'🚫 Tidak dapat sekarang — Tulis sebab',
+    mosqueCam:'Ambil gambar menara atau mihrab masjid',
+    homeCam:'Sejajarkan kaki dengan panduan & ambil gambar sejadah',
+    capture:'Ambil Gambar ✓', done:'Selesai!',
+    npTitle:'😔 Sila nyatakan sebab',
+    npSub:'Solat ini akan direkodkan sebagai tertinggal. Sila tulis sebabnya.',
+    npPlaceholder:'Tulis sebab... (cth: mesyuarat, sakit, tidur...)',
+    npConfirm:'✓ Sahkan — Rekod Sebagai Tertinggal', npCancel:'Batal',
+    qadaMsg:"Direkodkan sebagai solat tertinggal.\nInsha'Allah tunaikan kemudian.",
+    tabW:'1 Minggu', tabM:'1 Bulan', tabY:'1 Tahun', tabQ:'Tertinggal',
+    statDone:'Selesai', statQada:'Qada', statMiss:'Terlepas',
+    chartW:'📊 Carta Mingguan', chartM:'📊 Carta Bulanan', chartY:'📊 Carta Tahunan',
+    qadaListTitle:'🕌 Senarai Solat Tertinggal',
+    qadaEmpty:'Alhamdulillah!\nTiada solat tertinggal.',
+    qadaClearBtn:'Sudah\nDiqada ✓', qadaConfirm:'Adakah anda telah menunaikan solat qada ini?',
+    days:['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'],
+    prayers:{fajr:'Subuh',dhuhr:'Zohor',asr:'Asar',maghrib:'Maghrib',isha:'Isyak',tahajjud:'Tahajjud'},
+    times:{fajr:'05:00',dhuhr:'12:30',asr:'16:00',maghrib:'18:30',isha:'20:00',tahajjud:'03:30'}
+  }
 };
 
-const HADITHS = {
-  fajr: {
-    en: ["The Prophet ﷺ said: 'Two rak'ahs of Fajr are better than the world and all it contains.' (Muslim)","Whoever prays Fajr is under the protection of Allah for the whole day. (Muslim)"],
-    bn: ['রাসূলুল্লাহ ﷺ বলেছেন: "ফজরের দুই রাকাত নামাজ দুনিয়া ও তার মধ্যে যা আছে তার চেয়ে উত্তম।" (মুসলিম)','যে ব্যক্তি ফজরের নামাজ পড়ে, সে সারাদিন আল্লাহর জিম্মায় থাকে। (মুসলিম)'],
-    ms: ["Nabi ﷺ bersabda: 'Dua rakaat Subuh lebih baik dari dunia dan seisinya.' (Muslim)",'Sesiapa yang solat Subuh, dia berada di bawah jaminan Allah sepanjang hari. (Muslim)'],
-    ur: ['نبی ﷺ نے فرمایا: فجر کی دو رکعتیں دنیا اور اس میں جو کچھ ہے اس سے بہتر ہیں۔ (مسلم)','جو فجر کی نماز پڑھے وہ پورے دن اللہ کی حفاظت میں ہے۔ (مسلم)'],
+const HADITHS={
+  fajr:{
+    bn:['রাসূলুল্লাহ ﷺ বলেছেন: "ফজরের দুই রাকাত নামাজ দুনিয়া ও তার মধ্যে যা আছে তার চেয়ে উত্তম।" (মুসলিম)','যে ব্যক্তি ফজরের নামাজ পড়ে, সে সারাদিন আল্লাহর জিম্মায় থাকে। (মুসলিম)'],
+    en:["The Prophet ﷺ said: 'Two rak'ahs of Fajr are better than the world and all it contains.' (Muslim)",'Whoever prays Fajr is under the protection of Allah for the whole day. (Muslim)'],
+    ur:['نبی ﷺ نے فرمایا: فجر کی دو رکعتیں دنیا اور اس میں جو کچھ ہے اس سے بہتر ہیں۔ (مسلم)','جو فجر پڑھے وہ پورے دن اللہ کی حفاظت میں ہے۔ (مسلم)'],
+    ms:["Nabi ﷺ bersabda: 'Dua rakaat Subuh lebih baik dari dunia dan seisinya.' (Muslim)",'Sesiapa yang solat Subuh berada di bawah jaminan Allah sepanjang hari. (Muslim)']
   },
-  dhuhr: {
-    en: ['The Prophet ﷺ gave great importance to Dhuhr prayer and never missed it.','Whoever prays Dhuhr consistently, Allah blesses their sustenance and daily affairs.'],
-    bn: ['রাসূলুল্লাহ ﷺ যোহরের নামাজকে অত্যন্ত গুরুত্ব দিতেন এবং কখনো ছাড়তেন না।','যে ব্যক্তি নিয়মিত যোহরের নামাজ পড়ে, আল্লাহ তার জীবিকায় বরকত দেন।'],
-    ms: ['Nabi ﷺ memberikan kepentingan besar kepada solat Zohor dan tidak pernah meninggalkannya.','Sesiapa yang solat Zohor secara konsisten, Allah memberkati rezeki dan urusannya.'],
-    ur: ['نبی ﷺ ظہر کی نماز کو بہت اہمیت دیتے اور کبھی نہیں چھوڑتے تھے۔','جو ظہر باقاعدگی سے پڑھے، اللہ اس کی روزی اور امور میں برکت دیتا ہے۔'],
+  dhuhr:{
+    bn:['রাসূলুল্লাহ ﷺ যোহরের নামাজকে অত্যন্ত গুরুত্ব দিতেন এবং কখনো ছাড়তেন না।','যে ব্যক্তি নিয়মিত যোহরের নামাজ পড়ে, আল্লাহ তার জীবিকায় বরকত দেন।'],
+    en:['The Prophet ﷺ gave great importance to Dhuhr prayer and never missed it.','Whoever prays Dhuhr consistently, Allah blesses their sustenance.'],
+    ur:['نبی ﷺ ظہر کو بہت اہمیت دیتے اور کبھی نہیں چھوڑتے تھے۔','جو ظہر باقاعدگی سے پڑھے، اللہ اس کی روزی میں برکت دیتا ہے۔'],
+    ms:['Nabi ﷺ memberikan kepentingan besar kepada solat Zohor dan tidak pernah meninggalkannya.','Sesiapa yang solat Zohor secara konsisten, Allah memberkati rezekinya.']
   },
-  asr: {
-    en: ["Allah says: 'Guard strictly the middle prayer (Asr).' (Quran 2:238)","The Prophet ﷺ said: 'Whoever misses Asr prayer, his deeds are annulled.' (Bukhari)"],
-    bn: ['আল্লাহ বলেন: "মধ্যবর্তী নামাজ (আসর) যথাযথভাবে পালন করো।" (সূরা বাকারাহ: ২৩৮)','রাসূলুল্লাহ ﷺ বলেছেন: "যে ব্যক্তি আসরের নামাজ ছেড়ে দেয়, তার আমল বিনষ্ট হয়।" (বুখারি)'],
-    ms: ["Allah berfirman: 'Peliharalah semua solatmu, dan solat wusta (Asar).' (Al-Baqarah: 238)","Nabi ﷺ bersabda: 'Sesiapa yang meninggalkan Asar, amalannya terhapus.' (Bukhari)"],
-    ur: ['اللہ فرماتے ہیں: نمازوں کی، خصوصاً درمیانی نماز (عصر) کی حفاظت کرو۔ (البقرہ: ۲۳۸)','نبی ﷺ نے فرمایا: جو عصر چھوڑ دے اس کے اعمال ضائع ہو جاتے ہیں۔ (بخاری)'],
+  asr:{
+    bn:['আল্লাহ বলেন: "মধ্যবর্তী নামাজ (আসর) যথাযথভাবে পালন করো।" (সূরা বাকারাহ: ২৩৮)','রাসূলুল্লাহ ﷺ বলেছেন: "যে ব্যক্তি আসরের নামাজ ছেড়ে দেয়, তার আমল বিনষ্ট হয়।" (বুখারি)'],
+    en:["Allah says: 'Guard strictly the middle prayer (Asr).' (Quran 2:238)","The Prophet ﷺ said: 'Whoever misses Asr prayer, his deeds are annulled.' (Bukhari)"],
+    ur:['اللہ فرماتے ہیں: درمیانی نماز (عصر) کی حفاظت کرو۔ (البقرہ: ۲۳۸)','نبی ﷺ نے فرمایا: جو عصر چھوڑ دے اس کے اعمال ضائع ہو جاتے ہیں۔ (بخاری)'],
+    ms:["Allah berfirman: 'Peliharalah solat wusta (Asar).' (Al-Baqarah: 238)","Nabi ﷺ bersabda: 'Sesiapa yang meninggalkan Asar, amalannya terhapus.' (Bukhari)"]
   },
-  maghrib: {
-    en: ['The Prophet ﷺ would pray Maghrib immediately at sunset and discouraged delay. (Tirmidhi)','Praying Maghrib on time is greatly beloved by Allah.'],
-    bn: ['রাসূলুল্লাহ ﷺ মাগরিবের নামাজ সূর্যাস্তের সাথে সাথেই পড়তেন এবং দেরি করতে নিষেধ করতেন। (তিরমিযি)','মাগরিবের নামাজ সময়মতো আদায় করা আল্লাহর নিকট অত্যন্ত প্রিয়।'],
-    ms: ['Nabi ﷺ solat Maghrib serta-merta selepas matahari terbenam dan melarang kelewatan. (Tirmizi)','Solat Maghrib tepat waktu sangat disukai oleh Allah.'],
-    ur: ['نبی ﷺ مغرب کی نماز غروب آفتاب کے فوراً بعد پڑھتے اور تاخیر سے منع فرماتے تھے۔ (ترمذی)','وقت پر مغرب پڑھنا اللہ کو بہت پسند ہے۔'],
+  maghrib:{
+    bn:['রাসূলুল্লাহ ﷺ মাগরিবের নামাজ সূর্যাস্তের সাথে সাথেই পড়তেন এবং দেরি করতে নিষেধ করতেন। (তিরমিযি)','মাগরিবের নামাজ সময়মতো আদায় করা আল্লাহর নিকট অত্যন্ত প্রিয়।'],
+    en:['The Prophet ﷺ would pray Maghrib immediately at sunset and discouraged delay. (Tirmidhi)','Praying Maghrib on time is greatly beloved by Allah.'],
+    ur:['نبی ﷺ مغرب غروب آفتاب کے فوراً بعد پڑھتے اور تاخیر سے منع فرماتے تھے۔ (ترمذی)','وقت پر مغرب پڑھنا اللہ کو بہت پسند ہے۔'],
+    ms:['Nabi ﷺ solat Maghrib serta-merta selepas matahari terbenam. (Tirmizi)','Solat Maghrib tepat waktu sangat disukai oleh Allah.']
   },
-  isha: {
-    en: ["The Prophet ﷺ said: 'Whoever prays Isha in congregation, it is as if he prayed half the night.' (Muslim)",'Isha prayer is the heaviest for hypocrites, but a joy for the true believer. (Bukhari)'],
-    bn: ['রাসূলুল্লাহ ﷺ বলেছেন: "যে ব্যক্তি জামাতে এশার নামাজ পড়ে, সে যেন অর্ধেক রাত নামাজে কাটিয়েছে।" (মুসলিম)','এশার নামাজ মুনাফিকদের জন্য সবচেয়ে ভারী। কিন্তু মুমিনের জন্য এটি আনন্দের। (বুখারি)'],
-    ms: ["Nabi ﷺ bersabda: 'Sesiapa yang solat Isyak berjemaah, seolah-olah dia solat separuh malam.' (Muslim)",'Solat Isyak adalah yang paling berat bagi munafik, tetapi kegembiraan bagi mukmin sejati. (Bukhari)'],
-    ur: ['نبی ﷺ نے فرمایا: جو جماعت سے عشاء پڑھے گویا اس نے آدھی رات نماز میں گزاری۔ (مسلم)','عشاء منافقوں پر سب سے بھاری ہے، لیکن مومن کے لیے خوشی ہے۔ (بخاری)'],
+  isha:{
+    bn:['রাসূলুল্লাহ ﷺ বলেছেন: "যে ব্যক্তি জামাতে এশার নামাজ পড়ে, সে যেন অর্ধেক রাত নামাজে কাটিয়েছে।" (মুসলিম)','এশার নামাজ মুনাফিকদের জন্য সবচেয়ে ভারী। (বুখারি)'],
+    en:["The Prophet ﷺ said: 'Whoever prays Isha in congregation, it is as if he prayed half the night.' (Muslim)",'Isha prayer is the heaviest for hypocrites. (Bukhari)'],
+    ur:['نبی ﷺ نے فرمایا: جو جماعت سے عشاء پڑھے گویا اس نے آدھی رات نماز میں گزاری۔ (مسلم)','عشاء منافقوں پر سب سے بھاری ہے۔ (بخاری)'],
+    ms:["Nabi ﷺ bersabda: 'Sesiapa yang solat Isyak berjemaah, seolah-olah dia solat separuh malam.' (Muslim)",'Solat Isyak paling berat bagi munafik. (Bukhari)']
   },
-  tahajjud: {
-    en: ["Allah says: 'And in some parts of the night, offer Tahajjud — an additional prayer for you.' (Quran 17:79)","The Prophet ﷺ said: 'The best prayer after the obligatory is the night prayer.' (Muslim)"],
-    bn: ['আল্লাহ বলেন: "রাতের কিছু অংশে তাহাজ্জুদ পড়ো — এটি তোমার জন্য অতিরিক্ত ইবাদত।" (সূরা ইসরা: ৭৯)','রাসূলুল্লাহ ﷺ বলেছেন: "ফরজ নামাজের পর সবচেয়ে উত্তম নামাজ হলো রাতের নামাজ।" (মুসলিম)'],
-    ms: ["Allah berfirman: 'Dan pada sebahagian malam, dirikanlah Tahajjud — ia tambahan bagimu.' (Al-Isra: 79)","Nabi ﷺ bersabda: 'Solat terbaik selepas fardu adalah solat malam.' (Muslim)"],
-    ur: ['اللہ فرماتے ہیں: رات کے کچھ حصے میں تہجد پڑھو، یہ تمہارے لیے نفل ہے۔ (الاسراء: ۷۹)','نبی ﷺ نے فرمایا: فرض نماز کے بعد سب سے افضل نماز رات کی نماز ہے۔ (مسلم)'],
-  },
+  tahajjud:{
+    bn:['আল্লাহ বলেন: "রাতের কিছু অংশে তাহাজ্জুদ পড়ো — এটি তোমার জন্য অতিরিক্ত ইবাদত।" (সূরা ইসরা: ৭৯)','রাসূলুল্লাহ ﷺ বলেছেন: "ফরজ নামাজের পর সবচেয়ে উত্তম নামাজ হলো রাতের নামাজ।" (মুসলিম)'],
+    en:["Allah says: 'And in some parts of the night, offer Tahajjud — an additional prayer for you.' (Quran 17:79)","The Prophet ﷺ said: 'The best prayer after the obligatory is the night prayer.' (Muslim)"],
+    ur:['اللہ فرماتے ہیں: رات کے کچھ حصے میں تہجد پڑھو۔ (الاسراء: ۷۹)','نبی ﷺ نے فرمایا: فرض نماز کے بعد سب سے افضل نماز رات کی نماز ہے۔ (مسلم)'],
+    ms:["Allah berfirman: 'Pada sebahagian malam, dirikanlah Tahajjud.' (Al-Isra: 79)","Nabi ﷺ bersabda: 'Solat terbaik selepas fardu adalah solat malam.' (Muslim)"]
+  }
 };
 
-const PRAYERS = ['fajr','dhuhr','asr','maghrib','isha','tahajjud'];
-const ICONS   = { fajr:'🌅', dhuhr:'☀️', asr:'🌤️', maghrib:'🌇', isha:'🌙', tahajjud:'⭐' };
+const DEMO_P=['fajr','dhuhr','asr','maghrib','isha','tahajjud'];
+const START_P=['fajr','dhuhr','asr','maghrib','isha'];
+const ICONS={fajr:'🌅',dhuhr:'☀️',asr:'🌤️',maghrib:'🌇',isha:'🌙',tahajjud:'⭐'};
 
-// ═══════════════════════════════════════
+// ============================================================
 // STATE
-// ═══════════════════════════════════════
-let lang = 'en';
-let completed = [];
+// ============================================================
+let lang = localStorage.getItem('appLang') || 'bn';
+let doneDemo = [];
+let doneStart = [];
 let hadithState = null;
 let alarmPrayer = null;
-let currentMode = null;
-let cameraStream = null;
+let alarmSrc = 'demo';
+let curMode = null;
+let camStream = null;
+let hTimer = null;
+let npPrayer = null;
+let trackTab = 'week';
+let savedTimes = {fajr:'05:00',dhuhr:'12:30',asr:'16:00',maghrib:'18:30',isha:'20:00'};
+let pTimers = [];
 
-// ═══════════════════════════════════════
-// LANGUAGE SELECTION
-// ═══════════════════════════════════════
-function selectLanguage(l) {
-  lang = l;
-  document.getElementById('langScreen').style.display = 'none';
-  document.getElementById('mainApp').style.display = 'block';
+// ============================================================
+// STORAGE
+// ============================================================
+function save(){try{localStorage.setItem('doneDemo',JSON.stringify(doneDemo));localStorage.setItem('doneStart',JSON.stringify(doneStart));localStorage.setItem('savedTimes',JSON.stringify(savedTimes));localStorage.setItem('namazDate',new Date().toDateString());}catch(e){}}
+function load(){
+  try{
+    if(localStorage.getItem('namazDate')===new Date().toDateString()){
+      doneDemo=JSON.parse(localStorage.getItem('doneDemo')||'[]');
+      doneStart=JSON.parse(localStorage.getItem('doneStart')||'[]');
+    }
+    const st=localStorage.getItem('savedTimes');if(st)savedTimes=JSON.parse(st);
+  }catch(e){}
+}
+function getQada(){try{return JSON.parse(localStorage.getItem('qadaList')||'[]');}catch(e){return[];}}
+function addQada(p,reason){const l=getQada();const n=new Date();l.push({prayer:p,reason,date:n.toLocaleDateString(),time:n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ts:n.getTime()});localStorage.setItem('qadaList',JSON.stringify(l));}
+function delQada(i){const l=getQada();l.splice(i,1);localStorage.setItem('qadaList',JSON.stringify(l));}
+function getHistory(){try{return JSON.parse(localStorage.getItem('trackHist')||'{}');}catch(e){return{};}}
+function recordDay(){const h=getHistory();const k=new Date().toISOString().split('T')[0];h[k]={done:doneStart.length,total:5,qada:getQada().filter(q=>new Date(q.ts).toISOString().split('T')[0]===k).length};localStorage.setItem('trackHist',JSON.stringify(h));}
+
+// ============================================================
+// LANGUAGE
+// ============================================================
+function t(){return T[lang];}
+
+function pickLang(l){
+  lang=l;
+  localStorage.setItem('appLang',l);
   applyLang();
-  renderPrayers();
-  updateProgress();
-  renderDots();
-  setHeroDate();
-  spawnStars();
+  showPage('pgHome');
 }
 
-function openLangSwitch() {
-  document.getElementById('langSwitchOverlay').style.display = 'flex';
-}
-function closeLangSwitch() {
-  document.getElementById('langSwitchOverlay').style.display = 'none';
-}
-function handleLangSwitchClick(e) {
-  if (e.target === document.getElementById('langSwitchOverlay')) closeLangSwitch();
-}
-function switchLang(l) {
-  lang = l;
-  closeLangSwitch();
+function switchLang(l,ddId){
+  lang=l;
+  localStorage.setItem('appLang',l);
+  document.getElementById(ddId).classList.remove('open');
   applyLang();
-  renderPrayers();
-  updateProgress();
-  renderDots();
+  renderAll();
 }
 
-function applyLang() {
-  const t = L[lang];
-  const fc = t.fontClass;
-  // RTL
-  document.body.classList.toggle('rtl', t.dir === 'rtl');
-  document.body.setAttribute('dir', t.dir);
-  // Header
-  setTxt('headerTitle', t.headerTitle, fc);
-  setTxt('headerSub', t.headerSub, fc);
-  document.getElementById('langFlag').textContent = t.flag;
-  document.getElementById('langSwitchLabel').textContent = t.langSwitchLabel;
-  // Hero
-  setTxt('heroLabel', t.heroLabel, fc);
-  setTxt('resetTxt', t.resetTxt, fc);
-  // Section
-  document.getElementById('sectionLabel').textContent = t.sectionLabel;
-  // Tip
-  setTxt('tipText', t.tipText, fc);
-  // Hadith overlay
-  setTxt('hadithLabel', t.hadithLabel, fc);
-  setTxt('hadithDismiss', t.dismiss, fc);
+function toggleDD(id){
+  document.getElementById(id).classList.toggle('open');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.lang-wrap'))
+    document.querySelectorAll('.lang-dropdown').forEach(d=>d.classList.remove('open'));
+});
+
+function applyLang(){
+  const tx=t();
+  document.body.classList.toggle('rtl',tx.dir==='rtl');
+  // Landing
+  _id('lTitle',tx.appName);_id('lSub',tx.appTagline);
+  _id('lDemo',tx.demoBtn);_id('lDemoDesc',tx.demoDesc);
+  _id('lStart',tx.startBtn);_id('lStartDesc',tx.startDesc);
+  _id('lTrack',tx.trackBtn);_id('lTrackDesc',tx.trackDesc);
+  _id('lChangeLang',tx.changeLang);
+  // Demo header
+  _id('dTitle',tx.demoHeader);_id('dSub',tx.demoHeaderSub);
+  _id('dProgLabel',tx.progressLabel);_id('dReset',tx.resetNote);_id('dInfo',tx.info);
+  _id('dLangBtn',tx.langBtn);_id('dBack',tx.back);
+  // Start header
+  _id('sTitle',tx.startHeader);_id('sSub',tx.startHeaderSub);
+  _id('sTimeLabel',tx.timeLabel);_id('sSaveBtn',tx.saveBtn);
+  _id('sProgLabel',tx.progressLabel);
+  _id('sLangBtn',tx.langBtn);_id('sBack',tx.back);
+  // Track header
+  _id('tTitle',tx.trackHeader);_id('tSub',tx.trackHeaderSub);
+  _id('tLangBtn',tx.langBtn);_id('tBack',tx.back);
+  _id('tabW',tx.tabW);_id('tabM',tx.tabM);_id('tabY',tx.tabY);_id('tabQ',tx.tabQ);
+  // Hadith popup
+  _id('hSub',tx.hadithSub);_id('hNotPoss',tx.notPossHadith);_id('hDismiss',tx.dismiss);
+  // Not possible modal
+  _id('npTitle',tx.npTitle);_id('npSub',tx.npSub);_id('npConfirm',tx.npConfirm);_id('npCancel',tx.npCancel);
+  const ri=document.getElementById('reasonInput');if(ri)ri.placeholder=tx.npPlaceholder;
   // Alarm
-  setTxt('alarmTitle', t.alarmTitle, fc);
-  setTxt('selectModeLabel', t.selectMode, fc);
-  setTxt('mosqueModeLabel', t.mosqueMode, fc);
-  setTxt('mosqueModeSubLabel', t.mosqueSub, fc);
-  setTxt('homeModeLabel', t.homeMode, fc);
-  setTxt('homeModeSubLabel', t.homeSub, fc);
-  // Mode buttons class
-  document.querySelectorAll('.mode-btn').forEach(b => { b.classList.toggle('bn', fc === 'bn'); b.classList.toggle('ur', fc === 'ur'); });
+  _id('aTitle',tx.alarmTitle);_id('aModeLabel',tx.modeLabel);
+  _id('aMosque',tx.mosqueMode);_id('aHome',tx.homeMode);_id('aNotPoss',tx.notPossAlarm);
 }
+function _id(id,val){const el=document.getElementById(id);if(el)el.textContent=val;}
 
-function setTxt(id, text, fc) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = text;
-  el.className = el.className.replace(/\b(bn|ur)\b/g, '').trim();
-  if (fc) el.classList.add(fc);
+// ============================================================
+// NAVIGATION
+// ============================================================
+const PAGES=['pgLang','pgHome','pgDemo','pgStart','pgTrack'];
+function showPage(id){PAGES.forEach(p=>{const el=document.getElementById(p);if(el)el.style.display='none';});document.getElementById(id).style.display='block';}
+function goHome(){stopCam();clearTimeout(hTimer);closeOverlays();showPage('pgHome');}
+function goDemo(){showPage('pgDemo');renderDemo();updateDemoProg();}
+function goStart(){
+  showPage('pgStart');
+  renderTimeRows();
+  if(localStorage.getItem('timesSet')){
+    document.getElementById('sDash').style.display='block';
+    renderStart();updateStartProg();
+  }else{document.getElementById('sDash').style.display='none';}
 }
+function goTrack(){showPage('pgTrack');renderTrack();}
 
-function setHeroDate() {
-  const d = new Date();
-  const opts = { weekday:'long', month:'long', day:'numeric' };
-  document.getElementById('heroDate').textContent = d.toLocaleDateString('en-US', opts);
-}
-
-// ═══════════════════════════════════════
-// PRAYER LIST
-// ═══════════════════════════════════════
-function renderPrayers() {
-  const t = L[lang];
-  const fc = t.fontClass;
-  const list = document.getElementById('prayerList');
-  list.innerHTML = '';
-  PRAYERS.forEach((p, i) => {
-    const done = completed.includes(p);
-    const card = document.createElement('div');
-    card.className = 'prayer-card' + (done ? ' done' : '');
-    card.style.animation = `cardIn 0.4s ease ${i * 0.07}s both`;
-    card.innerHTML = `
-      <div class="prayer-icon-wrap">${done ? '✅' : ICONS[p]}</div>
-      <div class="prayer-info">
-        <div class="prayer-name ${fc}">${t.prayers[p]}</div>
-        <div class="prayer-time ${fc}">${t.times[p]}</div>
-      </div>
-      <div class="prayer-right">
-        <span class="status-badge ${done ? 'done-badge' : 'pending'} ${fc}">${done ? t.done : t.pending}</span>
-      </div>
-    `;
-    if (!done) card.onclick = () => triggerHadith(p);
-    list.appendChild(card);
+// ============================================================
+// DEMO
+// ============================================================
+function renderDemo(){
+  const tx=t();
+  const list=document.getElementById('dPrayerList');
+  list.innerHTML='';
+  DEMO_P.forEach(p=>{
+    const done=doneDemo.includes(p);
+    const d=document.createElement('div');
+    d.className='prayer-card'+(done?' done':'');
+    d.innerHTML=`<div class="prayer-icon">${done?'✅':ICONS[p]}</div><div style="flex:1"><div class="prayer-name">${tx.prayers[p]}</div><div class="prayer-time">${tx.times[p]}</div></div>${!done?`<div class="badge">${tx.pending}</div>`:''}`;
+    if(!done)d.onclick=()=>startHadith(p,'demo');
+    list.appendChild(d);
   });
 }
-
-// ═══════════════════════════════════════
-// PROGRESS
-// ═══════════════════════════════════════
-function updateProgress() {
-  const n = completed.length;
-  const pct = Math.round((n / 6) * 100);
-  const circ = 2 * Math.PI * 54; // 339.29
-  const offset = circ - (pct / 100) * circ;
-  const colors = ['#d4a853','#d4a853','#f0c878','#2dd4bf','#2dd4bf','#4ade80','#4ade80'];
-  const ring = document.getElementById('ringFg');
-  ring.style.strokeDashoffset = offset;
-  ring.style.stroke = colors[n];
-  document.getElementById('ringPct').textContent = pct + '%';
-  document.getElementById('ringFrac').textContent = n + ' / 6';
-  const t = L[lang];
-  const fc = t.fontClass;
-  const msgEl = document.getElementById('heroMsg');
-  const msgs = t.motivation;
-  msgEl.textContent = n === 6 ? msgs[4] : msgs[Math.min(n, 3)];
-  msgEl.className = 'hero-msg' + (fc ? ' ' + fc : '');
+function updateDemoProg(){
+  const tx=t();const n=doneDemo.length,pct=Math.round((n/6)*100);
+  const c=427.26,off=c-(pct/100)*c;
+  const cols=['#6366f1','#6366f1','#38bdf8','#f59e0b','#f59e0b','#22c55e','#22c55e'];
+  const r=document.getElementById('dRing');if(r){r.style.strokeDashoffset=off;r.style.stroke=cols[n];}
+  _id('dPct',pct+'%');_id('dCount',n+'/6');
+  _id('dMotiv',n===6?tx.motivation[4]:tx.motivation[Math.min(n,3)]);
 }
 
-function renderDots() {
-  const track = document.getElementById('dotTrack');
-  track.innerHTML = '';
-  for (let i = 0; i < 6; i++) {
-    const d = document.createElement('div');
-    d.className = 'dot' + (completed[i] !== undefined ? ' filled' : '');
-    track.appendChild(d);
-  }
+// ============================================================
+// START USE
+// ============================================================
+function renderTimeRows(){
+  const tx=t();
+  const rows=document.getElementById('sTimeRows');
+  rows.innerHTML='';
+  START_P.forEach(p=>{
+    const div=document.createElement('div');
+    div.className='time-row';
+    div.innerHTML=`<div class="time-icon">${ICONS[p]}</div><div class="time-label">${tx.prayers[p]}</div><input type="time" class="time-input" id="ti_${p}" value="${savedTimes[p]||''}">`;
+    rows.appendChild(div);
+  });
+}
+function saveTimes(){
+  START_P.forEach(p=>{const el=document.getElementById('ti_'+p);if(el&&el.value)savedTimes[p]=el.value;});
+  localStorage.setItem('savedTimes',JSON.stringify(savedTimes));
+  localStorage.setItem('timesSet','1');
+  save();
+  document.getElementById('sDash').style.display='block';
+  renderStart();updateStartProg();
+  setupAlarms();
+  alert('✅ '+t().saveBtn);
+}
+function renderStart(){
+  const tx=t();
+  const list=document.getElementById('sPrayerList');
+  if(!list)return;
+  list.innerHTML='';
+  START_P.forEach(p=>{
+    const done=doneStart.includes(p);
+    const d=document.createElement('div');
+    d.className='prayer-card'+(done?' done':'');
+    d.innerHTML=`<div class="prayer-icon">${done?'✅':ICONS[p]}</div><div style="flex:1"><div class="prayer-name">${tx.prayers[p]}</div><div class="prayer-time">⏰ ${savedTimes[p]||tx.times[p]}</div></div>${!done?`<div class="badge">${tx.pending}</div>`:''}`;
+    if(!done)d.onclick=()=>startHadith(p,'start');
+    list.appendChild(d);
+  });
+}
+function updateStartProg(){
+  const tx=t();const n=doneStart.length,pct=Math.round((n/5)*100);
+  const c=364.42,off=c-(pct/100)*c;
+  const cols=['#22c55e','#22c55e','#38bdf8','#f59e0b','#f59e0b','#22c55e'];
+  const r=document.getElementById('sRing');if(r){r.style.strokeDashoffset=off;r.style.stroke=cols[n]||'#22c55e';}
+  _id('sPct',pct+'%');_id('sCount',n+'/5');
+  _id('sMotiv',n>=5?tx.motivation[4]:tx.motivation[Math.min(n,3)]);
+}
+function renderAll(){applyLang();renderDemo();updateDemoProg();renderStart();updateStartProg();renderTrack();}
+
+// ============================================================
+// ALARMS
+// ============================================================
+function setupAlarms(){
+  pTimers.forEach(clearInterval);pTimers=[];
+  pTimers.push(setInterval(()=>{
+    const now=new Date();
+    const cur=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    START_P.forEach(p=>{if(savedTimes[p]===cur&&!doneStart.includes(p))fireAlarm(p,'start');});
+  },30000));
+  pTimers.push(setInterval(()=>{
+    const now=new Date();
+    START_P.forEach(p=>{
+      if(doneStart.includes(p)||!savedTimes[p])return;
+      const[sh,sm]=savedTimes[p].split(':').map(Number);
+      const diff=sh*60+sm-(now.getHours()*60+now.getMinutes());
+      if(diff>0&&diff<=20&&diff%3===0)showHadithFor(p,diff,'start');
+    });
+  },60000));
+  pTimers.push(setInterval(()=>{
+    const now=new Date();
+    START_P.forEach(p=>{
+      if(doneStart.includes(p)||!savedTimes[p])return;
+      const[sh,sm]=savedTimes[p].split(':').map(Number);
+      const diff=now.getHours()*60+now.getMinutes()-(sh*60+sm);
+      if(diff>0&&diff%5===0&&diff<=30){
+        const as=document.getElementById('alarmScreen');
+        if(!as||as.style.display==='none')fireAlarm(p,'start');
+      }
+    });
+  },60000));
+}
+function fireAlarm(p,src){
+  alarmPrayer=p;alarmSrc=src;const tx=t();
+  _id('aTitle',tx.alarmTitle);_id('aPrayerName',tx.prayers[p]);
+  _id('aModeLabel',tx.modeLabel);_id('aMosque',tx.mosqueMode);
+  _id('aHome',tx.homeMode);_id('aNotPoss',tx.notPossAlarm);
+  document.getElementById('modeSelect').style.display='block';
+  document.getElementById('cameraBox').style.display='none';
+  document.getElementById('successScreen').style.display='none';
+  document.getElementById('alarmScreen').style.display='flex';
 }
 
-// ═══════════════════════════════════════
+// ============================================================
 // HADITH FLOW
-// ═══════════════════════════════════════
-function triggerHadith(prayer) {
-  hadithState = { prayer, min: 10, step: 0 };
-  showHadith();
+// ============================================================
+function startHadith(p,src){alarmSrc=src;showHadithFor(p,5,src);}
+function showHadithFor(p,min,src){
+  alarmSrc=src;hadithState={prayer:p,minutesLeft:min};const tx=t();
+  const hd=HADITHS[p][lang];
+  _id('hSub',tx.hadithSub);
+  _id('hTitle',tx.prayers[p]+' — '+min+' '+tx.minLeft);
+  document.getElementById('hText').textContent=hd[Math.floor(min/3)%hd.length];
+  document.getElementById('hText').style.direction=tx.dir;
+  _id('hNotPoss',tx.notPossHadith);_id('hDismiss',tx.dismiss);
+  document.getElementById('hadithOverlay').style.display='flex';
+}
+function dismissHadith(){
+  document.getElementById('hadithOverlay').style.display='none';
+  const next=hadithState.minutesLeft-3;
+  if(next<=0){setTimeout(()=>fireAlarm(hadithState.prayer,alarmSrc),400);return;}
+  hadithState.minutesLeft=next;
+  hTimer=setTimeout(()=>showHadithFor(hadithState.prayer,next,alarmSrc),1500);
 }
 
-function showHadith() {
-  const t = L[lang];
-  const fc = t.fontClass;
-  const { prayer, min } = hadithState;
-  const hadiths = HADITHS[prayer][lang];
-  const txt = hadiths[Math.floor(Math.random() * hadiths.length)];
-  const nameEl = document.getElementById('hadithPrayerName');
-  nameEl.textContent = `${t.prayers[prayer]} — ${min} ${t.minLeft}`;
-  nameEl.className = 'hadith-prayer-name' + (fc ? ' ' + fc : '');
-  const txtEl = document.getElementById('hadithTxt');
-  txtEl.textContent = txt;
-  txtEl.className = 'hadith-txt' + (fc ? ' ' + fc : '');
-  if (lang === 'ur') txtEl.setAttribute('dir', 'rtl');
-  document.getElementById('hadithOverlay').style.display = 'flex';
+// ============================================================
+// NOT POSSIBLE
+// ============================================================
+function openNotPoss(){
+  npPrayer=hadithState?hadithState.prayer:alarmPrayer;
+  document.getElementById('hadithOverlay').style.display='none';
+  document.getElementById('reasonInput').value='';
+  const tx=t();
+  _id('npTitle',tx.npTitle);_id('npSub',tx.npSub);
+  document.getElementById('reasonInput').placeholder=tx.npPlaceholder;
+  _id('npConfirm',tx.npConfirm);_id('npCancel',tx.npCancel);
+  document.getElementById('notPossOverlay').style.display='flex';
+}
+function closeNotPoss(){document.getElementById('notPossOverlay').style.display='none';}
+function confirmNotPoss(){
+  const reason=document.getElementById('reasonInput').value.trim()||'—';
+  addQada(npPrayer,reason);
+  closeNotPoss();
+  document.getElementById('alarmScreen').style.display='none';
+  clearTimeout(hTimer);
+  const tx=t();
+  setTimeout(()=>alert('🕌 '+tx.prayers[npPrayer]+'\n'+tx.qadaMsg),100);
 }
 
-function handleOverlayClick(e) {
-  if (e.target === document.getElementById('hadithOverlay')) dismissHadith();
+// ============================================================
+// CAMERA / VERIFICATION
+// ============================================================
+function selectMode(mode){
+  curMode=mode;const tx=t();
+  document.getElementById('modeSelect').style.display='none';
+  const box=document.getElementById('cameraBox');
+  box.style.display='block';
+  box.className='camera-box'+(mode==='home'?' home-mode':'');
+  document.getElementById('mosqueGuide').style.display=mode==='mosque'?'flex':'none';
+  document.getElementById('feetGuide').style.display=mode==='home'?'flex':'none';
+  _id('camGuide',mode==='mosque'?tx.mosqueCam:tx.homeCam);
+  const btn=document.getElementById('captureBtn');
+  btn.className='capture-btn'+(mode==='home'?' home':'');
+  btn.textContent=tx.capture;
+  startCam();
+}
+async function startCam(){try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});camStream=s;document.getElementById('cameraVideo').srcObject=s;}catch(e){}}
+function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}}
+function capturePhoto(){
+  stopCam();
+  document.getElementById('cameraBox').style.display='none';
+  document.getElementById('successScreen').style.display='block';
+  _id('successTxt',t().done);
+  if(alarmSrc==='demo'&&!doneDemo.includes(alarmPrayer))doneDemo.push(alarmPrayer);
+  if(alarmSrc==='start'&&!doneStart.includes(alarmPrayer))doneStart.push(alarmPrayer);
+  save();recordDay();
+  setTimeout(()=>{
+    document.getElementById('alarmScreen').style.display='none';
+    if(alarmSrc==='demo'){renderDemo();updateDemoProg();}
+    if(alarmSrc==='start'){renderStart();updateStartProg();}
+  },1800);
 }
 
-function dismissHadith() {
-  document.getElementById('hadithOverlay').style.display = 'none';
-  hadithState.step = (hadithState.step || 0) + 1;
-  const minMap = [10, 5, 2];
-  if (hadithState.step >= 3) {
-    setTimeout(() => showAlarm(hadithState.prayer), 400);
-  } else {
-    hadithState.min = minMap[hadithState.step] || 2;
-    setTimeout(showHadith, 500);
+// ============================================================
+// TRACK
+// ============================================================
+function setTab(tab,btn){
+  trackTab=tab;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTrack();
+}
+function renderTrack(){
+  const el=document.getElementById('tContent');if(!el)return;
+  const tx=t();
+  if(trackTab==='qada'){renderQada(el,tx);return;}
+  const h=getHistory();const now=new Date();
+  let days=trackTab==='week'?7:trackTab==='month'?30:365;
+  let done=0,poss=0,qd=0;const bars=[];
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(now);d.setDate(d.getDate()-i);
+    const k=d.toISOString().split('T')[0];
+    const r=h[k]||{done:0,total:5,qada:0};
+    done+=r.done;poss+=r.total;qd+=r.qada;
+    bars.push({label:days<=7?tx.days[d.getDay()]:String(d.getDate()),done:r.done});
   }
+  const maxB=Math.max(...bars.map(b=>b.done),1);
+  const chartLabel=trackTab==='week'?tx.chartW:trackTab==='month'?tx.chartM:tx.chartY;
+  el.innerHTML=`
+    <div class="stat-grid">
+      <div class="stat-card green"><div class="stat-num">${done}</div><div class="stat-label">${tx.statDone}</div></div>
+      <div class="stat-card red"><div class="stat-num">${qd}</div><div class="stat-label">${tx.statQada}</div></div>
+      <div class="stat-card yellow"><div class="stat-num">${Math.max(0,poss-done-qd)}</div><div class="stat-label">${tx.statMiss}</div></div>
+    </div>
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:1.25rem;padding:1.25rem;margin-bottom:1.5rem;">
+      <div class="section-title" style="margin-bottom:1rem">${chartLabel}</div>
+      <div class="bar-chart">${bars.slice(Math.max(0,bars.length-14)).map(b=>`<div class="bar-col"><div class="bar-fill" style="height:${Math.round((b.done/maxB)*80)+4}px;background:${b.done>=5?'#22c55e':b.done>=3?'#6366f1':'#374151'}"></div><div class="bar-label">${b.label}</div></div>`).join('')}</div>
+    </div>`;
 }
-
-// ═══════════════════════════════════════
-// ALARM
-// ═══════════════════════════════════════
-function showAlarm(prayer) {
-  alarmPrayer = prayer;
-  currentMode = null;
-  const t = L[lang];
-  const fc = t.fontClass;
-  const titleEl = document.getElementById('alarmTitle');
-  titleEl.textContent = t.alarmTitle;
-  titleEl.className = 'alarm-title' + (fc ? ' ' + fc : '');
-  const labelEl = document.getElementById('alarmPrayerLabel');
-  labelEl.textContent = t.prayers[prayer];
-  labelEl.className = 'alarm-prayer-label' + (fc ? ' ' + fc : '');
-  document.getElementById('modeGrid').style.display = 'flex';
-  document.getElementById('cameraWrapper').style.display = 'none';
-  document.getElementById('successWrap').style.display = 'none';
-  document.getElementById('alarmScreen').style.display = 'flex';
+function renderQada(el,tx){
+  const list=getQada();
+  if(!list.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon">✅</div><p>${tx.qadaEmpty}</p></div>`;return;}
+  el.innerHTML=`<div class="section-title" style="margin-bottom:1rem">${tx.qadaListTitle}</div><div class="qada-list">${list.map((q,i)=>`
+    <div class="qada-item">
+      <div style="font-size:1.5rem">${ICONS[q.prayer]||'🕌'}</div>
+      <div class="qada-info">
+        <div class="qada-name">${tx.prayers[q.prayer]||q.prayer}</div>
+        <div class="qada-date">📅 ${q.date} · ${q.time}</div>
+        ${q.reason&&q.reason!=='—'?`<div class="qada-reason">💬 ${q.reason}</div>`:''}
+      </div>
+      <button class="qada-clear-btn" onclick="clearQada(${i})">${tx.qadaClearBtn}</button>
+    </div>`).join('')}</div>`;
 }
+function clearQada(i){if(confirm(t().qadaConfirm)){delQada(i);renderTrack();}}
 
-function selectMode(mode) {
-  currentMode = mode;
-  const t = L[lang];
-  const fc = t.fontClass;
-  document.getElementById('modeGrid').style.display = 'none';
-  const wrap = document.getElementById('cameraWrapper');
-  wrap.style.display = 'block';
-  const camBox = document.getElementById('camBox');
-  camBox.className = 'cam-box' + (mode === 'home' ? ' home-mode' : '');
-  const border = document.getElementById('camGuideBorder');
-  border.className = 'cam-guide-border' + (mode === 'home' ? ' home-mode' : '');
-  border.textContent = mode === 'mosque' ? '🕌' : '';
-  document.getElementById('camFeet').style.display = mode === 'home' ? 'flex' : 'none';
-  const guideTxt = document.getElementById('camGuideTxt');
-  guideTxt.textContent = mode === 'mosque' ? t.mosqueCamGuide : t.homeCamGuide;
-  guideTxt.className = 'cam-guide-txt' + (fc ? ' ' + fc : '');
-  const btn = document.getElementById('captureBtn');
-  btn.textContent = t.captureBtn;
-  btn.className = 'capture-btn' + (mode === 'home' ? ' home-mode' : '') + (fc ? ' ' + fc : '');
-  startCamera();
-}
+function closeOverlays(){['hadithOverlay','notPossOverlay','alarmScreen'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});}
 
-async function startCamera() {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    cameraStream = stream;
-    document.getElementById('cameraVideo').srcObject = stream;
-  } catch(e) { /* demo mode */ }
-}
-
-function stopCamera() {
-  if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
-}
-
-function capturePhoto() {
-  stopCamera();
-  document.getElementById('cameraWrapper').style.display = 'none';
-  document.getElementById('successWrap').style.display = 'block';
-  const t = L[lang];
-  const fc = t.fontClass;
-  const msg = document.getElementById('successMsg');
-  msg.textContent = t.successMsg;
-  msg.className = 'success-msg' + (fc ? ' ' + fc : '');
-  if (!completed.includes(alarmPrayer)) completed.push(alarmPrayer);
-  setTimeout(() => {
-    document.getElementById('alarmScreen').style.display = 'none';
-    renderPrayers();
-    updateProgress();
-    renderDots();
-    saveProgress();
-  }, 1800);
-}
-
-// ═══════════════════════════════════════
-// PERSISTENCE
-// ═══════════════════════════════════════
-function saveProgress() {
-  localStorage.setItem('namazCompleted', JSON.stringify(completed));
-  localStorage.setItem('namazDate', new Date().toDateString());
-}
-
-function loadProgress() {
-  const date = localStorage.getItem('namazDate');
-  if (date === new Date().toDateString()) {
-    const saved = localStorage.getItem('namazCompleted');
-    if (saved) completed = JSON.parse(saved);
-  } else {
-    completed = [];
-    localStorage.removeItem('namazCompleted');
-  }
-}
-
-// ═══════════════════════════════════════
-// DECORATIVE STARS
-// ═══════════════════════════════════════
-function spawnStars() {
-  const bg = document.querySelector('#mainApp .geo-bg') || document.querySelector('.geo-bg');
-  for (let i = 0; i < 30; i++) {
-    const s = document.createElement('div');
-    s.className = 'geo-star';
-    s.style.cssText = `
-      top:${Math.random()*100}%;
-      left:${Math.random()*100}%;
-      width:${Math.random() < 0.3 ? 2 : 1}px;
-      height:${Math.random() < 0.3 ? 2 : 1}px;
-      animation-delay:${Math.random()*3}s;
-      animation-duration:${2+Math.random()*2}s;
-    `;
-    document.querySelector('.geo-bg').appendChild(s);
-  }
-}
-
-// ═══════════════════════════════════════
+// ============================================================
 // INIT
-// ═══════════════════════════════════════
-loadProgress();
-spawnStars();
+// ============================================================
+load();
+applyLang();
 
-setInterval(() => {
-  const now = new Date();
-  if (now.getHours() === 0 && now.getMinutes() === 0) {
-    completed = [];
-    saveProgress();
-    renderPrayers();
-    updateProgress();
-    renderDots();
+// If lang saved, skip lang select
+if(localStorage.getItem('appLang')){showPage('pgHome');}
+else{showPage('pgLang');}
+
+// Midnight reset
+setInterval(()=>{
+  const now=new Date();
+  if(now.getHours()===0&&now.getMinutes()===0){
+    doneDemo=[];doneStart=[];save();
+    renderDemo();updateDemoProg();renderStart();updateStartProg();
   }
-}, 60000);
+},60000);
+
+if(localStorage.getItem('timesSet'))setupAlarms();
 </script>
 </body>
-</html>
+  </html>
